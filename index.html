@@ -405,13 +405,60 @@
       border: 1px dashed var(--border);
       border-radius: 8px;
       padding: 14px;
-      min-height: 92px;
+      min-height: 150px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 8px;
+      background: #fcfdff;
     }
-    .sig-title { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .sig-line { font-size: 0.76rem; color: var(--muted); border-top: 1px solid #cbd5e1; padding-top: 6px; margin-top: 28px; }
+    .sig-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .sig-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sig-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .sig-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+    .sig-print-info {
+      display: none;
+      font-size: 10px;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    .sig-print-row {
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+    .sig-print-label {
+      color: #475569;
+      font-weight: 700;
+    }
+    .sig-line {
+      font-size: 0.76rem;
+      color: var(--muted);
+      border-top: 1px solid #cbd5e1;
+      padding-top: 6px;
+      margin-top: 22px;
+    }
 
     /* Modal Excel Paste */
     .modal-backdrop {
@@ -531,6 +578,10 @@
       .print-chart-img { display: block !important; }
       #dataSection { display: none !important; }
       .sig-grid { grid-template-columns: repeat(3, 1fr) !important; }
+      .sig-box { min-height: 115px; padding: 10px; background: #fff; }
+      .sig-inputs { display: none !important; }
+      .sig-print-info { display: block !important; }
+      .sig-line { margin-top: 26px; }
       .demo-footer {
         margin-top: 14px;
         padding: 8px 0 0;
@@ -761,19 +812,58 @@
     <section class="card">
       <div class="card-header">
         <h2 class="card-title" data-i18n="sec6Title">6. Validation &amp; Approbation Qualité (Audit IATF 16949)</h2>
+        <span class="card-meta no-print" data-i18n="sec6Sub">Champs modifiables — Laissez vide pour remplir à la main</span>
       </div>
       <div class="sig-grid">
         <div class="sig-box">
-          <div class="sig-title" data-i18n="sig1Title">Préparé par (Métrologie)</div>
-          <div class="sig-line" data-i18n="sigLine">Nom, Date &amp; Signature</div>
+          <div>
+            <div class="sig-title" data-i18n="sig1Title">Préparé par</div>
+            <div class="sig-inputs">
+              <input class="sig-input" id="sig1Role" type="text" data-i18n-placeholder="phSigRole" placeholder="Fonction / Service (ex: Métrologie)" oninput="syncPrintFields()" />
+              <input class="sig-input" id="sig1Name" type="text" data-i18n-placeholder="phSigName" placeholder="Nom & Prénom" oninput="syncPrintFields()" />
+              <input class="sig-input" id="sig1Date" type="date" oninput="syncPrintFields()" />
+            </div>
+            <div class="sig-print-info">
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblRole">Fonction :</span> <span id="p_sig1Role"></span></div>
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblName">Nom :</span> <span id="p_sig1Name"></span></div>
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblDate">Date :</span> <span id="p_sig1Date"></span></div>
+            </div>
+          </div>
+          <div class="sig-line" data-i18n="sigLine">Signature</div>
         </div>
+
         <div class="sig-box">
-          <div class="sig-title" data-i18n="sig2Title">Vérifié par (Ing. Qualité)</div>
-          <div class="sig-line" data-i18n="sigLine">Nom, Date &amp; Signature</div>
+          <div>
+            <div class="sig-title" data-i18n="sig2Title">Vérifié par</div>
+            <div class="sig-inputs">
+              <input class="sig-input" id="sig2Role" type="text" data-i18n-placeholder="phSigRole" placeholder="Fonction / Service (ex: Ing. Qualité)" oninput="syncPrintFields()" />
+              <input class="sig-input" id="sig2Name" type="text" data-i18n-placeholder="phSigName" placeholder="Nom & Prénom" oninput="syncPrintFields()" />
+              <input class="sig-input" id="sig2Date" type="date" oninput="syncPrintFields()" />
+            </div>
+            <div class="sig-print-info">
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblRole">Fonction :</span> <span id="p_sig2Role"></span></div>
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblName">Nom :</span> <span id="p_sig2Name"></span></div>
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblDate">Date :</span> <span id="p_sig2Date"></span></div>
+            </div>
+          </div>
+          <div class="sig-line" data-i18n="sigLine">Signature</div>
         </div>
+
         <div class="sig-box">
-          <div class="sig-title" data-i18n="sig3Title">Approuvé par (Resp. Qualité)</div>
-          <div class="sig-line" data-i18n="sigLineVisa">Nom, Date &amp; Visa</div>
+          <div>
+            <div class="sig-title" data-i18n="sig3Title">Approuvé par</div>
+            <div class="sig-inputs">
+              <input class="sig-input" id="sig3Role" type="text" data-i18n-placeholder="phSigRole" placeholder="Fonction / Service (ex: Resp. Qualité)" oninput="syncPrintFields()" />
+              <input class="sig-input" id="sig3Name" type="text" data-i18n-placeholder="phSigName" placeholder="Nom & Prénom" oninput="syncPrintFields()" />
+              <input class="sig-input" id="sig3Date" type="date" oninput="syncPrintFields()" />
+            </div>
+            <div class="sig-print-info">
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblRole">Fonction :</span> <span id="p_sig3Role"></span></div>
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblName">Nom :</span> <span id="p_sig3Name"></span></div>
+              <div class="sig-print-row"><span class="sig-print-label" data-i18n="pLblDate">Date :</span> <span id="p_sig3Date"></span></div>
+            </div>
+          </div>
+          <div class="sig-line" data-i18n="sigLineVisa">Signature &amp; Visa</div>
         </div>
       </div>
     </section>
@@ -866,11 +956,17 @@
         lblTrials: 'Nb. Essais (r)',
         btnPasteTable: 'Coller Tableau Excel',
         sec6Title: '6. Validation & Approbation Qualité (Audit IATF 16949)',
-        sig1Title: 'Préparé par (Métrologie)',
-        sig2Title: 'Vérifié par (Ing. Qualité)',
-        sig3Title: 'Approuvé par (Resp. Qualité)',
-        sigLine: 'Nom, Date & Signature',
-        sigLineVisa: 'Nom, Date & Visa',
+        sec6Sub: 'Champs modifiables — Laissez vide pour remplir à la main',
+        sig1Title: 'Préparé par',
+        sig2Title: 'Vérifié par',
+        sig3Title: 'Approuvé par',
+        phSigRole: 'Fonction / Service...',
+        phSigName: 'Nom & Prénom...',
+        pLblRole: 'Fonction :',
+        pLblName: 'Nom :',
+        pLblDate: 'Date :',
+        sigLine: 'Signature',
+        sigLineVisa: 'Signature & Visa',
         demoTag: 'Version Démo',
         footerDevPrefix: 'Développé par',
         footerRole: 'Ingénierie de la Métrologie & Qualité (IATF 16949)',
@@ -981,11 +1077,17 @@
         lblTrials: 'No. of Trials (r)',
         btnPasteTable: 'Paste Excel Table',
         sec6Title: '6. Quality Validation & Approval (IATF 16949 Audit)',
-        sig1Title: 'Prepared by (Metrology)',
-        sig2Title: 'Verified by (Quality Eng.)',
-        sig3Title: 'Approved by (Quality Mgr.)',
-        sigLine: 'Name, Date & Signature',
-        sigLineVisa: 'Name, Date & Approval',
+        sec6Sub: 'Editable fields — Leave blank to fill in by hand',
+        sig1Title: 'Prepared by',
+        sig2Title: 'Verified by',
+        sig3Title: 'Approved by',
+        phSigRole: 'Role / Department...',
+        phSigName: 'Full Name...',
+        pLblRole: 'Role:',
+        pLblName: 'Name:',
+        pLblDate: 'Date:',
+        sigLine: 'Signature',
+        sigLineVisa: 'Signature & Approval',
         demoTag: 'Demo Version',
         footerDevPrefix: 'Developed by',
         footerRole: 'Metrology & Quality Engineering (IATF 16949)',
@@ -1096,11 +1198,17 @@
         lblTrials: 'عدد المحاولات (r)',
         btnPasteTable: 'لصق جدول Excel',
         sec6Title: '6. المصادقة والاعتماد (تدقيق IATF 16949)',
-        sig1Title: 'أُعدّ من طرف (الميترولوجيا)',
-        sig2Title: 'تمت المراجعة من طرف (مهندس الجودة)',
-        sig3Title: 'اعتماد (مدير الجودة)',
-        sigLine: 'الاسم، التاريخ والتوقيع',
-        sigLineVisa: 'الاسم، التاريخ والتأشيرة',
+        sec6Sub: 'خانات قابلة للتعديل — اتركها فارغة للملء يدوياً بعد الطباعة',
+        sig1Title: 'أُعدّ من طرف',
+        sig2Title: 'تمت المراجعة من طرف',
+        sig3Title: 'اعتماد',
+        phSigRole: 'الصفة / المصلحة...',
+        phSigName: 'الاسم الكامل...',
+        pLblRole: 'الصفة:',
+        pLblName: 'الاسم:',
+        pLblDate: 'التاريخ:',
+        sigLine: 'التوقيع',
+        sigLineVisa: 'التوقيع والتأشيرة',
         demoTag: 'نسخة تجريبية',
         footerDevPrefix: 'تطوير',
         footerRole: 'هندسة الميترولوجيا والجودة (IATF 16949)',
@@ -1237,6 +1345,13 @@
         }
       });
 
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (typeof tr[key] === 'string') {
+          el.placeholder = tr[key];
+        }
+      });
+
       updateSelectLabels();
       if (currentData.length > 0) {
         renderGrid();
@@ -1263,6 +1378,12 @@
         const el = document.getElementById(id);
         const p = document.getElementById('p_' + id);
         if (el && p) p.textContent = el.value || '—';
+      });
+      const sigIds = ['sig1Role','sig1Name','sig1Date','sig2Role','sig2Name','sig2Date','sig3Role','sig3Name','sig3Date'];
+      sigIds.forEach(id => {
+        const el = document.getElementById(id);
+        const p = document.getElementById('p_' + id);
+        if (el && p) p.textContent = el.value.trim() ? el.value : '________________';
       });
       const today = new Date();
       document.getElementById('printEditionDate').textContent = today.toLocaleDateString(t().locale);
