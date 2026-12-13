@@ -3,375 +3,1143 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSA Gage R&amp;R Analyzer — AIAG 4ème Édition / IATF 16949</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
+  <title>MSA Gage R&amp;R Analyzer — AIAG 4ème Édition | IATF 16949</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
   <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
     }
 
-    /* Custom subtle scrollbars for data table */
-    .custom-scroll::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 20px 24px;
+      border-bottom: 4px solid var(--accent);
     }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 4px;
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
     }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+    .brand-sub {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .badge-norm {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid #60a5fa;
+      color: #dbeafe;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
     }
 
-    /* Compact numeric inputs */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
+    /* Action Bar */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    input[type="number"] {
-      -moz-appearance: textfield;
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.2); }
+    .btn-light {
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+    .btn-light:hover { background: #cbd5e1; }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    /* Print / PDF Audit Stylesheet */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Form Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #f8fafc;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .print-val {
+      display: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy);
+      padding: 4px 0;
+      word-break: break-word;
+      white-space: normal;
+    }
+
+    /* Config bar */
+    .config-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 16px;
+    }
+    .config-bar .field { min-width: 140px; flex: 1; }
+
+    /* KPI Verdict Banner */
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .verdict-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .verdict-grid { grid-template-columns: 1fr; }
+    }
+    .kpi-box {
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin: 4px 0;
+      color: var(--navy);
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-acceptable { background: var(--green-bg); border-color: #6ee7b7; }
+    .status-acceptable .kpi-value { color: var(--green); }
+    .status-marginal { background: var(--amber-bg); border-color: #fcd34d; }
+    .status-marginal .kpi-value { color: var(--amber); }
+    .status-inacceptable { background: var(--red-bg); border-color: #fca5a5; }
+    .status-inacceptable .kpi-value { color: var(--red); }
+
+    /* Diagnosis box */
+    .diagnosis-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      font-size: 0.9rem;
+      color: #1e3a8a;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+    td.left, th.left { text-align: left; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tr.highlight-row {
+      background: #eff6ff !important;
+      font-weight: 700;
+    }
+
+    .data-input {
+      width: 72px;
+      padding: 5px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .data-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+    }
+    .stats-strip span strong { color: var(--navy); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .chart-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      background: #fff;
+    }
+    .chart-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+    .chart-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .chart-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+    .print-chart-img {
+      display: none;
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+    }
+
+    /* Signatures */
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) { .sig-grid { grid-template-columns: 1fr; } }
+    .sig-box {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sig-title { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .sig-line { font-size: 0.76rem; color: var(--muted); border-top: 1px solid #cbd5e1; padding-top: 6px; margin-top: 28px; }
+
+    /* Modal Excel Paste */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 640px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal textarea {
+      width: 100%;
+      height: 180px;
+      margin: 12px 0;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 1000;
+      max-width: 340px;
+    }
+
+    /* Print Header (only visible in PDF) */
+    .print-header { display: none; }
+
+    /* Print Styles */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; padding: 0; font-size: 11px; }
+      .topbar, .no-print, .config-bar, .toast, .modal-backdrop { display: none !important; }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid var(--navy);
+        padding-bottom: 10px;
+        margin-bottom: 14px;
       }
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        font-size: 11px !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-only {
-        display: block !important;
-      }
-      .print-break-inside-avoid {
-        break-inside: avoid;
+      .container { margin: 0; padding: 0; max-width: 100%; gap: 12px; }
+      .card {
+        box-shadow: none;
+        border: 1px solid #94a3b8;
+        padding: 12px;
         page-break-inside: avoid;
       }
-      .print-page-break {
-        break-before: page;
-        page-break-before: always;
-      }
-      .card-print {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 8px !important;
-        margin-bottom: 12px !important;
-      }
-      canvas {
-        max-width: 100% !important;
-        height: auto !important;
-      }
+      .field input, .field select { display: none !important; }
+      .print-val { display: block !important; }
+      .verdict-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr !important; }
+      .charts-grid { grid-template-columns: 1fr !important; gap: 12px; }
+      .chart-card { page-break-inside: avoid; }
+      .chart-box { display: none !important; }
+      .print-chart-img { display: block !important; }
+      #dataSection { display: none !important; }
+      .sig-grid { grid-template-columns: repeat(3, 1fr) !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
-
-  <!-- Top Navigation Bar (Screen) -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shadow-inner">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">MSA Gage R&amp;R Analyzer</h1>
-          <p class="text-[11px] text-slate-400 font-medium">Norme AIAG 4ème Édition &bull; Conformité IATF 16949</p>
-        </div>
+  <!-- Screen Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="badge-norm">AIAG MSA 4ÈME ÉDITION &bull; IATF 16949 § 7.1.5.1.1</div>
+        <div class="brand-title">MSA Gage R&amp;R Analyzer</div>
+        <div class="brand-sub">Méthode Moyenne et Étendue (X&#772; &amp; R) — Industrie Automobile &amp; Métrologie</div>
       </div>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="calculateMSA(true)" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span class="hidden sm:inline">Calculer MSA</span>
-        </button>
-        <button onclick="exportAuditPDF()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span>Exporter Rapport PDF</span>
-        </button>
+      <div class="actions">
+        <button class="btn btn-outline" type="button" onclick="loadSample('ok')">Exemple Conforme</button>
+        <button class="btn btn-outline" type="button" onclick="loadSample('nok')">Exemple Non-Conforme</button>
+        <button class="btn btn-primary" type="button" onclick="openPasteModal()">Coller depuis Excel</button>
+        <button class="btn btn-success" type="button" onclick="exportPDF()">Exporter Rapport PDF</button>
       </div>
     </div>
   </header>
 
-  <!-- Formal Print Header (Only visible in PDF/Print) -->
-  <div class="hidden print-only border-b-2 border-slate-900 pb-3 mb-4">
-    <div class="flex justify-between items-start">
+  <main class="container">
+
+    <!-- Print-only Official Audit Header -->
+    <div class="print-header">
       <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Rapport d'Analyse des Systèmes de Mesure (MSA)</div>
-        <h1 class="text-xl font-extrabold text-slate-900 mt-0.5">ÉTUDE GAGE R&amp;R — MÉTHODE MOYENNE ET ÉTENDUE (X̄ &amp; R)</h1>
-        <p class="text-xs text-slate-600 mt-0.5">Référentiel : AIAG MSA 4ème Édition &bull; Exigence IATF 16949 § 7.1.5.1.1</p>
+        <div style="font-size:15px;font-weight:800;color:#0f172a;">RAPPORT D'ANALYSE DES SYSTÈMES DE MESURE (MSA)</div>
+        <div style="font-size:11px;font-weight:700;color:#2563eb;">ÉTUDE GAGE R&amp;R — MÉTHODE MOYENNE ET ÉTENDUE (X&#772; &amp; R)</div>
+        <div style="font-size:10px;color:#475569;margin-top:2px;">Référentiel : AIAG MSA 4ème Édition | Exigence IATF 16949 § 7.1.5.1.1</div>
       </div>
-      <div class="text-right text-xs text-slate-700">
-        <div class="font-bold text-slate-900" id="printCompany">—</div>
-        <div>Date d'édition : <span id="printDate">—</span></div>
-        <div>Réf. Doc : <span class="font-mono">MSA-GRR-IATF</span></div>
+      <div style="text-align:right;font-size:10px;color:#334155;">
+        <div><strong>Réf. Doc :</strong> MSA-GRR-IATF</div>
+        <div><strong>Date d'édition :</strong> <span id="printEditionDate"></span></div>
+      </div>
+    </div>
+
+    <!-- 1. Metadata -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">1. Métadonnées &amp; Identification Audit</h2>
+        <span class="card-meta" id="studyMetaSummary">10 Pièces &bull; 3 Opérateurs &bull; 3 Essais (N = 90)</span>
+      </div>
+      <div class="meta-grid">
+        <div class="field">
+          <label for="metaCompany">Entreprise / Usine</label>
+          <input id="metaCompany" type="text" value="Automotive Precision Maroc — Usine Tanger" oninput="syncPrintFields()" />
+          <div class="print-val" id="p_metaCompany"></div>
+        </div>
+        <div class="field">
+          <label for="metaInstrument">Instrument (ID &amp; Désignation)</label>
+          <input id="metaInstrument" type="text" value="MIC-042 / Micromètre digital 0-25 mm (0.001 mm)" oninput="syncPrintFields()" />
+          <div class="print-val" id="p_metaInstrument"></div>
+        </div>
+        <div class="field">
+          <label for="metaPart">Référence &amp; Désignation Pièce</label>
+          <input id="metaPart" type="text" value="ARB-250-X4 / Arbre de transmission" oninput="syncPrintFields()" />
+          <div class="print-val" id="p_metaPart"></div>
+        </div>
+        <div class="field">
+          <label for="metaChar">Caractéristique Mesurée</label>
+          <input id="metaChar" type="text" value="Diamètre portée Ø 25.00 ± 0.15 mm" oninput="syncPrintFields()" />
+          <div class="print-val" id="p_metaChar"></div>
+        </div>
+        <div class="field">
+          <label for="metaLSL">Tolérance Inf. (LSL)</label>
+          <input id="metaLSL" type="number" step="any" value="24.85" oninput="calculateAll()" />
+          <div class="print-val" id="p_metaLSL"></div>
+        </div>
+        <div class="field">
+          <label for="metaUSL">Tolérance Sup. (USL)</label>
+          <input id="metaUSL" type="number" step="any" value="25.15" oninput="calculateAll()" />
+          <div class="print-val" id="p_metaUSL"></div>
+        </div>
+        <div class="field">
+          <label for="metaDate">Date de l'étude</label>
+          <input id="metaDate" type="date" oninput="syncPrintFields()" />
+          <div class="print-val" id="p_metaDate"></div>
+        </div>
+        <div class="field">
+          <label for="metaEngineer">Responsable Métrologie / Qualité</label>
+          <input id="metaEngineer" type="text" value="Ing. Qualité & Métrologie" oninput="syncPrintFields()" />
+          <div class="print-val" id="p_metaEngineer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Verdict & KPIs -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">2. Verdict Norme AIAG 4ème Édition</h2>
+        <span class="card-meta">Critères : %GRR &lt; 10% (Apte) | 10–30% (Marginal) | &gt; 30% (Non-Conforme) | ndc &ge; 5</span>
+      </div>
+      <div class="verdict-grid">
+        <div class="kpi-box" id="verdictBox">
+          <div class="kpi-label">Décision Finale Audit</div>
+          <div class="kpi-value" id="verdictLabel">—</div>
+          <div class="kpi-sub" id="verdictDesc">—</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">% GRR (% Variation d'Étude)</div>
+          <div class="kpi-value" id="kpiGrrSv">—</div>
+          <div class="kpi-sub">Seuil cible : &lt; 10%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">ndc (Catégories Distinctes)</div>
+          <div class="kpi-value" id="kpiNdc">—</div>
+          <div class="kpi-sub">Seuil minimal AIAG : &ge; 5</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">% GRR / Tolérance</div>
+          <div class="kpi-value" id="kpiGrrTol">—</div>
+          <div class="kpi-sub" id="kpiTolSpan">IT = USL - LSL</div>
+        </div>
+      </div>
+      <div class="diagnosis-box" id="diagnosisText">
+        Calcul en cours...
+      </div>
+    </section>
+
+    <!-- 3. Variation Components Table -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">3. Synthèse des Composantes de Variation (X&#772; &amp; R)</h2>
+        <span class="card-meta" id="constantsBadge">K1=— | K2=— | K3=— | D4=— | A2=—</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">Source de Variation</th>
+              <th>Écart-Type (&sigma;)</th>
+              <th>Variation d'Étude (6&sigma;)</th>
+              <th>% Variation d'Étude (%SV)</th>
+              <th>% Tolérance (%Tol)</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+      <div class="stats-strip" id="controlStatsStrip"></div>
+    </section>
+
+    <!-- 4. Charts -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">4. Analyse Graphique MSA</h2>
+        <span class="card-meta">Visualisation des composantes &amp; cartes de contrôle R et X&#772;</span>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Composantes de Variation (%SV)</div>
+          <div class="chart-sub">Seuils AIAG : 10% (Vert) et 30% (Rouge)</div>
+          <div class="chart-box"><canvas id="chartComponents"></canvas></div>
+          <img class="print-chart-img" id="imgChartComponents" alt="Composantes de variation" />
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Carte des Étendues (R-Chart)</div>
+          <div class="chart-sub">Stabilité de la répétabilité par opérateur &amp; pièce</div>
+          <div class="chart-box"><canvas id="chartR"></canvas></div>
+          <img class="print-chart-img" id="imgChartR" alt="Carte des étendues" />
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Carte des Moyennes (X&#772;-Chart)</div>
+          <div class="chart-sub">Pouvoir de discrimination pièce-à-pièce (&ge; 50% hors limites)</div>
+          <div class="chart-box"><canvas id="chartXbar"></canvas></div>
+          <img class="print-chart-img" id="imgChartXbar" alt="Carte des moyennes" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Data Entry Matrix (hidden on print to keep PDF clean) -->
+    <section class="card" id="dataSection">
+      <div class="card-header">
+        <h2 class="card-title">5. Saisie des Mesures (Matrice Opérateurs &times; Pièces &times; Essais)</h2>
+        <span class="card-meta">Recalcul instantané à chaque modification</span>
+      </div>
+
+      <div class="config-bar">
+        <div class="field">
+          <label for="cfgOps">Nb. Opérateurs (k)</label>
+          <select id="cfgOps" onchange="rebuildGrid()">
+            <option value="2">2 Opérateurs</option>
+            <option value="3" selected>3 Opérateurs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgParts">Nb. Pièces (n)</label>
+          <select id="cfgParts" onchange="rebuildGrid()">
+            <option value="5">5 Pièces</option>
+            <option value="6">6 Pièces</option>
+            <option value="7">7 Pièces</option>
+            <option value="8">8 Pièces</option>
+            <option value="9">9 Pièces</option>
+            <option value="10" selected>10 Pièces</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfgTrials">Nb. Essais (r)</label>
+          <select id="cfgTrials" onchange="rebuildGrid()">
+            <option value="2">2 Essais</option>
+            <option value="3" selected>3 Essais</option>
+          </select>
+        </div>
+        <button class="btn btn-light" type="button" onclick="openPasteModal()">Coller Tableau Excel</button>
+      </div>
+
+      <div class="table-wrap" id="dataTableContainer"></div>
+    </section>
+
+    <!-- 6. Audit Signatures -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">6. Validation &amp; Approbation Qualité (Audit IATF 16949)</h2>
+      </div>
+      <div class="sig-grid">
+        <div class="sig-box">
+          <div class="sig-title">Préparé par (Métrologie)</div>
+          <div class="sig-line">Nom, Date &amp; Signature</div>
+        </div>
+        <div class="sig-box">
+          <div class="sig-title">Vérifié par (Ing. Qualité)</div>
+          <div class="sig-line">Nom, Date &amp; Signature</div>
+        </div>
+        <div class="sig-box">
+          <div class="sig-title">Approuvé par (Resp. Qualité)</div>
+          <div class="sig-line">Nom, Date &amp; Visa</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Excel Paste -->
+  <div class="modal-backdrop" id="pasteModal">
+    <div class="modal">
+      <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:6px;">Importer des mesures depuis Excel</h3>
+      <p style="font-size:0.84rem;color:var(--muted);">
+        Copiez vos lignes de mesures depuis Excel (1 ligne = 1 pièce, colonnes = Op1 Essai1, Op1 Essai2... puis Op2...) et collez-les ci-dessous. Les virgules françaises (<code>25,04</code>) sont automatiquement converties.
+      </p>
+      <textarea id="pasteInput" placeholder="Ex:&#10;25,012&#9;25,014&#9;25,013&#9;25,015&#9;25,013&#9;25,014..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-light" type="button" onclick="closePasteModal()">Annuler</button>
+        <button class="btn btn-primary" type="button" onclick="applyExcelPaste()">Appliquer les données</button>
       </div>
     </div>
   </div>
 
-  <!-- Main Content Container -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-grow">
+  <div class="toast" id="toast"></div>
 
-    <!-- 1. Audit Metadata Card -->
-    <section class="bg-white border border-slate-200 rounded-xl shadow-sm card-print print-break-inside-avoid">
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">1. Métadonnées &amp; Identification Audit</h2>
-        </div>
-        <button onclick="toggleMetadata()" id="btnToggleMeta" class="text-xs font-medium text-slate-500 hover:text-slate-800 no-print">
-          Masquer
-        </button>
-      </div>
-      <div id="metadataBody" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Entreprise / Usine</label>
-          <input type="text" id="metaCompany" value="Automotive Precision Maroc - Usine Tanger" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Référence &amp; Désignation Pièce</label>
-          <input type="text" id="metaPart" value="ARB-250-X4 / Arbre de transmission" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Instrument (ID &amp; Désignation)</label>
-          <input type="text" id="metaInstrument" value="MIC-042 / Micromètre digital 0-25mm (0.001mm)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Caractéristique Mesurée</label>
-          <input type="text" id="metaChar" value="Diamètre portée Ø 25.00 mm" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tolérance Inf. (LSL) <span class="text-slate-400 font-normal">(Optionnel)</span></label>
-          <input type="number" step="any" id="metaLSL" value="24.85" oninput="calculateMSA(false)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-mono" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tolérance Sup. (USL) <span class="text-slate-400 font-normal">(Optionnel)</span></label>
-          <input type="number" step="any" id="metaUSL" value="25.15" oninput="calculateMSA(false)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-mono" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Date de l'étude</label>
-          <input type="date" id="metaDate" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Responsable Métrologie / Qualité</label>
-          <input type="text" id="metaOwner" value="Ing. Qualité Métrologie" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-        </div>
-      </div>
-    </section>
+  <script>
+    // AIAG MSA 4th Edition Official Constants
+    const K1_TABLE = { 2: 0.8862, 3: 0.5908, 4: 0.4857, 5: 0.4300 };
+    const K2_TABLE = { 2: 0.7071, 3: 0.5231, 4: 0.4467, 5: 0.4030 };
+    const K3_TABLE = { 2: 0.7071, 3: 0.5231, 4: 0.4467, 5: 0.4030, 6: 0.3742, 7: 0.3534, 8: 0.3375, 9: 0.3249, 10: 0.3146 };
+    const D4_TABLE = { 2: 3.267, 3: 2.574, 4: 2.282, 5: 2.114 };
+    const A2_TABLE = { 2: 1.880, 3: 1.023, 4: 0.729, 5: 0.577 };
 
-    <!-- 2. Verdict Banner & KPI Cards -->
-    <section id="verdictSection" class="print-break-inside-avoid">
-      <div id="verdictBanner" class="rounded-xl border-2 p-5 shadow-sm transition-colors bg-emerald-50 border-emerald-500">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="flex items-start gap-4">
-            <div id="verdictIcon" class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-emerald-600 text-white shadow-sm">
-              <!-- Icon injected by JS -->
-            </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Verdict Norme AIAG 4ème Édition</span>
-                <span id="verdictBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-600 text-white">ACCEPTABLE</span>
-              </div>
-              <h3 id="verdictTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Système de mesure apte et conforme</h3>
-              <p id="verdictDiagnostic" class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed"></p>
-            </div>
-          </div>
+    // Realistic Automotive Sample Datasets (10 parts x 3 ops x 3 trials)
+    const SAMPLE_OK = [
+      // Part 1..10: [OpA(t1,t2,t3), OpB(t1,t2,t3), OpC(t1,t2,t3)]
+      [24.912,24.914,24.911, 24.915,24.913,24.914, 24.911,24.913,24.912],
+      [24.948,24.946,24.949, 24.950,24.948,24.947, 24.947,24.949,24.948],
+      [24.982,24.984,24.981, 24.983,24.985,24.982, 24.981,24.983,24.984],
+      [25.005,25.007,25.004, 25.006,25.008,25.005, 25.004,25.006,25.007],
+      [25.028,25.026,25.029, 25.030,25.027,25.028, 25.027,25.029,25.026],
+      [25.051,25.053,25.050, 25.052,25.054,25.051, 25.050,25.052,25.053],
+      [25.074,25.072,25.075, 25.076,25.073,25.074, 25.073,25.075,25.072],
+      [25.095,25.097,25.094, 25.096,25.098,25.095, 25.094,25.096,25.097],
+      [25.112,25.110,25.113, 25.114,25.111,25.112, 25.111,25.113,25.110],
+      [25.128,25.130,25.127, 25.129,25.131,25.128, 25.127,25.129,25.130]
+    ];
 
-          <!-- Key KPIs -->
-          <div class="grid grid-cols-3 gap-3 shrink-0">
-            <div class="bg-white/90 border border-slate-200 rounded-lg px-4 py-2.5 text-center shadow-sm">
-              <div class="text-[11px] font-semibold text-slate-500 uppercase">% GRR (%SV)</div>
-              <div id="kpiGRR" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono mt-0.5">—</div>
-              <div class="text-[10px] text-slate-400">Seuil &lt; 10%</div>
-            </div>
-            <div class="bg-white/90 border border-slate-200 rounded-lg px-4 py-2.5 text-center shadow-sm">
-              <div class="text-[11px] font-semibold text-slate-500 uppercase">ndc</div>
-              <div id="kpiNDC" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono mt-0.5">—</div>
-              <div class="text-[10px] text-slate-400">Seuil &ge; 5</div>
-            </div>
-            <div class="bg-white/90 border border-slate-200 rounded-lg px-4 py-2.5 text-center shadow-sm">
-              <div class="text-[11px] font-semibold text-slate-500 uppercase">% GRR / Tol.</div>
-              <div id="kpiTol" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono mt-0.5">—</div>
-              <div class="text-[10px] text-slate-400" id="kpiTolRange">USL - LSL</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    const SAMPLE_NOK = [
+      [24.920,24.945,24.910, 24.960,24.985,24.950, 24.900,24.930,24.895],
+      [24.950,24.980,24.935, 24.995,25.020,24.980, 24.930,24.965,24.925],
+      [24.975,25.010,24.960, 25.025,25.050,25.010, 24.955,24.990,24.950],
+      [25.000,25.030,24.985, 25.045,25.070,25.035, 24.980,25.015,24.975],
+      [25.020,25.055,25.005, 25.065,25.090,25.055, 25.000,25.035,24.995],
+      [25.040,25.070,25.025, 25.085,25.115,25.075, 25.020,25.050,25.015],
+      [25.060,25.095,25.045, 25.105,25.135,25.095, 25.040,25.075,25.035],
+      [25.080,25.110,25.065, 25.125,25.150,25.115, 25.060,25.095,25.055],
+      [25.095,25.125,25.080, 25.140,25.165,25.130, 25.075,25.110,25.070],
+      [25.110,25.145,25.095, 25.155,25.185,25.145, 25.090,25.125,25.085]
+    ];
 
-    <!-- 3. Study Configuration & Data Entry Grid (Hidden in Print to keep Audit Report crisp) -->
-    <section class="bg-white border border-slate-200 rounded-xl shadow-sm no-print">
-      <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">2. Configuration &amp; Saisie des Mesures</h2>
-        </div>
+    let charts = { comp: null, r: null, xbar: null };
+    let currentData = []; // [part][op][trial]
 
-        <!-- Config Controls -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <label class="text-xs font-semibold text-slate-600">Opérateurs (k):</label>
-            <select id="cfgOperators" onchange="rebuildGrid(true)" class="bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer">
-              <option value="2">2</option>
-              <option value="3" selected>3</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <label class="text-xs font-semibold text-slate-600">Essais (r):</label>
-            <select id="cfgTrials" onchange="rebuildGrid(true)" class="bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer">
-              <option value="2">2</option>
-              <option value="3" selected>3</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <label class="text-xs font-semibold text-slate-600">Pièces (n):</label>
-            <select id="cfgParts" onchange="rebuildGrid(true)" class="bg-transparent text-xs font-bold text-slate-900 outline-none cursor-pointer">
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
-              <option value="8">8</option>
-              <option value="9">9</option>
-              <option value="10" selected>10</option>
-            </select>
-          </div>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
 
-          <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+    function fmt(val, dec = 4) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      return Number(val).toFixed(dec);
+    }
 
-          <button onclick="loadAIAGExample()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
-            Charger Exemple AIAG
-          </button>
-          <button onclick="openExcelModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
-            Coller depuis Excel
-          </button>
-          <button onclick="resetGrid()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-            Réinitialiser
-          </button>
-        </div>
-      </div>
+    function syncPrintFields() {
+      const ids = ['metaCompany','metaInstrument','metaPart','metaChar','metaLSL','metaUSL','metaDate','metaEngineer'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        const p = document.getElementById('p_' + id);
+        if (el && p) p.textContent = el.value || '—';
+      });
+      const today = new Date();
+      document.getElementById('printEditionDate').textContent = today.toLocaleDateString('fr-FR');
+    }
 
-      <!-- Editable Data Grid -->
-      <div class="p-4 overflow-x-auto custom-scroll">
-        <table class="w-full text-xs border-collapse" id="dataEntryTable">
-          <!-- Dynamically generated by JS -->
-        </table>
-      </div>
-    </section>
+    function getDims() {
+      return {
+        k: parseInt(document.getElementById('cfgOps').value, 10),
+        n: parseInt(document.getElementById('cfgParts').value, 10),
+        r: parseInt(document.getElementById('cfgTrials').value, 10)
+      };
+    }
 
-    <!-- 4. Detailed MSA Summary Table -->
-    <section class="bg-white border border-slate-200 rounded-xl shadow-sm card-print print-break-inside-avoid">
-      <div class="px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wide">3. Synthèse des Composantes de Variation (X̄ &amp; R)</h2>
-        </div>
-        <div class="text-xs text-slate-500 font-mono" id="constantsSummary">
-          K1=0.5908 | K2=0.5231 | K3=0.3146 | D4=2.574 | A2=1.023
-        </div>
-      </div>
+    function loadSample(type) {
+      document.getElementById('cfgOps').value = '3';
+      document.getElementById('cfgParts').value = '10';
+      document.getElementById('cfgTrials').value = '3';
+      const src = type === 'nok' ? SAMPLE_NOK : SAMPLE_OK;
+      currentData = [];
+      for (let p = 0; p < 10; p++) {
+        const opsArr = [];
+        for (let o = 0; o < 3; o++) {
+          opsArr.push([src[p][o*3], src[p][o*3+1], src[p][o*3+2]]);
+        }
+        currentData.push(opsArr);
+      }
+      renderGrid();
+      calculateAll();
+      showToast(type === 'nok' ? 'Exemple Non-Conforme chargé (Action corrective requise).' : 'Exemple Conforme IATF 16949 chargé.');
+    }
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs sm:text-sm text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px] font-bold">
-              <th class="px-5 py-3">Source de Variation</th>
-              <th class="px-4 py-3 text-right">Écart-type (&sigma;)</th>
-              <th class="px-4 py-3 text-right">Variation d'étude (6&sigma;)</th>
-              <th class="px-4 py-3 text-right">% Variation d'étude (%SV)</th>
-              <th class="px-4 py-3 text-right">% Tolérance (%Tol)</th>
-            </tr>
-          </thead>
-          <tbody id="msaSummaryBody" class="divide-y divide-slate-100 font-mono">
-            <!-- Populated by JS -->
-          </tbody>
-        </table>
-      </div>
+    function rebuildGrid() {
+      const { k, n, r } = getDims();
+      const newData = [];
+      for (let p = 0; p < n; p++) {
+        const opsArr = [];
+        for (let o = 0; o < k; o++) {
+          const trials = [];
+          for (let t = 0; t < r; t++) {
+            const existing = currentData[p] && currentData[p][o] && currentData[p][o][t];
+            trials.push(typeof existing === 'number' && !Number.isNaN(existing) ? existing : +(25.0 + p * 0.02).toFixed(3));
+          }
+          opsArr.push(trials);
+        }
+        newData.push(opsArr);
+      }
+      currentData = newData;
+      renderGrid();
+      calculateAll();
+    }
 
-      <!-- Control Limits Strip -->
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 rounded-b-xl grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div>
-          <span class="text-slate-500 font-medium">Moyenne Globale (X̿) :</span>
-          <span id="statXDoubleBar" class="font-mono font-bold text-slate-900 ml-1">—</span>
-        </div>
-        <div>
-          <span class="text-slate-500 font-medium">Étendue Moyenne (R̿) :</span>
-          <span id="statRDoubleBar" class="font-mono font-bold text-slate-900 ml-1">—</span>
-        </div>
-        <div>
-          <span class="text-slate-500 font-medium">LCS Étendues (UCL<sub>R</sub>) :</span>
-          <span id="statUCLR" class="font-mono font-bold text-rose-700 ml-1">—</span>
-        </div>
-        <div>
-          <span class="text-slate-500 font-medium">Limites X̄ (LCL / UCL) :</span>
-          <span id="statLimitsX" class="font-mono font-bold text-blue-700 ml-1">—</span>
-        </div>
-      </div>
-    </section>
+    function renderGrid() {
+      const { k, n, r } = getDims();
+      document.getElementById('studyMetaSummary').textContent = `${n} Pièces • ${k} Opérateurs • ${r} Essais (N = ${n*k*r})`;
+      const opNames = ['Opérateur A', 'Opérateur B', 'Opérateur C'];
+      let html = '<table><thead><tr><th rowspan="2">Pièce</th>';
+      for (let o = 0; o < k; o++) {
+        html += `<th colspan="${r}">${opNames[o]}</th>`;
+      }
+      html += '</tr><tr>';
+      for (let o = 0; o < k; o++) {
+        for (let t = 0; t < r; t++) {
+          html += `<th>E${t+1}</th>`;
+        }
+      }
+      html += '</tr></thead><tbody>';
 
-    <!-- 5. Interactive Charts Grid -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Chart 1: Components of Variation -->
-      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 card-print print-break-inside-avoid">
-        <div class="mb-3">
-          <h3 class="text-sm font-bold text-slate-800">Composantes de Variation (%SV)</h3>
-          <p class="text-[11px] text-slate-500">Seuils AIAG : 10% (Vert) et 30% (Rouge)</p>
-        </div>
-        <div class="relative h-64">
-          <canvas id="chartVariation"></canvas>
-        </div>
-      </div>
+      for (let p = 0; p < n; p++) {
+        html += `<tr><td><strong>P${p+1}</strong></td>`;
+        for (let o = 0; o < k; o++) {
+          for (let t = 0; t < r; t++) {
+            const val = currentData[p][o][t];
+            html += `<td><input class="data-input" type="number" step="any" value="${val}" onchange="updateCell(${p},${o},${t},this.value)" /></td>`;
+          }
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      document.getElementById('dataTableContainer').innerHTML = html;
+    }
 
-      <!-- Chart 2: R-Chart -->
-      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 card-print print-break-inside-avoid">
-        <div class="mb-3">
-          <h3 class="text-sm font-bold text-slate-800">Carte des Étendues (R-Chart)</h3>
-          <p class="text-[11px] text-slate-500">Stabilité de la répétabilité par opérateur &amp; pièce</p>
-        </div>
-        <div class="relative h-64">
-          <canvas id="chartR"></canvas>
-        </div>
-      </div>
+    function updateCell(p, o, t, raw) {
+      const v = parseFloat(String(raw).replace(',', '.'));
+      if (!Number.isNaN(v)) {
+        currentData[p][o][t] = v;
+        calculateAll();
+      }
+    }
 
-      <!-- Chart 3: Xbar-Chart -->
-      <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 card-print print-break-inside-avoid">
-        <div class="mb-3">
-          <h3 class="text-sm font-bold text-slate-800">Carte des Moyennes (X̄-Chart)</h3>
-          <p class="text-[11px] text-slate-500">Pouvoir de discrimination pièce-à-pièce (&ge;50% hors limites)</p>
-        </div>
-        <div class="relative h-64">
-          <canvas id="chartXbar"></canvas>
-        </div>
-      </div>
-    </section>
+    function calculateAll() {
+      syncPrintFields();
+      const { k, n, r } = getDims();
+      const K1 = K1_TABLE[r];
+      const K2 = K2_TABLE[k];
+      const K3 = K3_TABLE[n];
+      const D4 = D4_TABLE[r];
+      const A2 = A2_TABLE[r];
 
-    <
+      document.getElementById('constantsBadge').textContent =
+        `K1=${K1} | K2=${K2} | K3=${K3} | D4=${D4} | A2=${A2}`;
+
+      // Compute cell means (Xbar_op_part) and ranges (R_op_part)
+      const opSums = Array(k).fill(0);
+      const partSums = Array(n).fill(0);
+      let totalSum = 0;
+      let totalRanges = 0;
+
+      const rSeries = []; // ordered by operator then part
+      const xbarSeries = [];
+      const labels = [];
+      const opLetters = ['A', 'B', 'C'];
+
+      for (let o = 0; o < k; o++) {
+        for (let p = 0; p < n; p++) {
+          const vals = currentData[p][o];
+          const mn = Math.min(...vals);
+          const mx = Math.max(...vals);
+          const rng = mx - mn;
+          const avg = vals.reduce((a, b) => a + b, 0) / r;
+
+          opSums[o] += vals.reduce((a, b) => a + b, 0);
+          partSums[p] += vals.reduce((a, b) => a + b, 0);
+          totalSum += vals.reduce((a, b) => a + b, 0);
+          totalRanges += rng;
+
+          rSeries.push(rng);
+          xbarSeries.push(avg);
+          labels.push(`${opLetters[o]}-P${p+1}`);
+        }
+      }
+
+      const XdoubleBar = totalSum / (n * k * r);
+      const RdoubleBar = totalRanges / (n * k);
+
+      const opMeans = opSums.map(s => s / (n * r));
+      const Xdiff = Math.max(...opMeans) - Math.min(...opMeans);
+
+      const partMeans = partSums.map(s => s / (k * r));
+      const Rp = Math.max(...partMeans) - Math.min(...partMeans);
+
+      // AIAG 4th Ed. Standard Deviations
+      const EV = RdoubleBar * K1;
+      const avTerm = Math.pow(Xdiff * K2, 2) - (Math.pow(EV, 2) / (n * r));
+      const AV = Math.sqrt(Math.max(0, avTerm));
+      const GRR = Math.sqrt(Math.pow(EV, 2) + Math.pow(AV, 2));
+      const PV = Rp * K3;
+      const TV = Math.sqrt(Math.pow(GRR, 2) + Math.pow(PV, 2));
+
+      const pctEV = TV > 0 ? (EV / TV) * 100 : 0;
+      const pctAV = TV > 0 ? (AV / TV) * 100 : 0;
+      const pctGRR = TV > 0 ? (GRR / TV) * 100 : 0;
+      const pctPV = TV > 0 ? (PV / TV) * 100 : 0;
+
+      const lsl = parseFloat(document.getElementById('metaLSL').value);
+      const usl = parseFloat(document.getElementById('metaUSL').value);
+      const hasTol = !Number.isNaN(lsl) && !Number.isNaN(usl) && usl > lsl;
+      const tolSpan = hasTol ? (usl - lsl) : null;
+
+      const tolEV = hasTol ? ((6 * EV) / tolSpan) * 100 : null;
+      const tolAV = hasTol ? ((6 * AV) / tolSpan) * 100 : null;
+      const tolGRR = hasTol ? ((6 * GRR) / tolSpan) * 100 : null;
+      const tolPV = hasTol ? ((6 * PV) / tolSpan) * 100 : null;
+      const tolTV = hasTol ? ((6 * TV) / tolSpan) * 100 : null;
+
+      const ndc = GRR > 0 ? Math.max(1, Math.floor(1.41 * (PV / GRR))) : 99;
+
+      // Control limits
+      const uclR = D4 * RdoubleBar;
+      const uclX = XdoubleBar + A2 * RdoubleBar;
+      const lclX = XdoubleBar - A2 * RdoubleBar;
+
+      const outOfControlR = rSeries.filter(v => v > uclR).length;
+      const outsideX = xbarSeries.filter(v => v > uclX || v < lclX).length;
+      const pctOutsideX = (outsideX / xbarSeries.length) * 100;
+
+      // Update Verdict & KPIs
+      const vBox = document.getElementById('verdictBox');
+      vBox.className = 'kpi-box';
+      let vLabel = '', vDesc = '';
+      if (pctGRR < 10 && ndc >= 5) {
+        vBox.classList.add('status-acceptable');
+        vLabel = 'ACCEPTABLE';
+        vDesc = 'Système de mesure apte et conforme IATF 16949';
+      } else if (pctGRR <= 30) {
+        vBox.classList.add('status-marginal');
+        vLabel = 'MARGINAL';
+        vDesc = 'Acceptable sous conditions (criticité, coût & accord client)';
+      } else {
+        vBox.classList.add('status-inacceptable');
+        vLabel = 'INACCEPTABLE';
+        vDesc = 'Système non conforme — Action corrective obligatoire';
+      }
+      if (pctGRR < 10 && ndc < 5) {
+        vBox.className = 'kpi-box status-marginal';
+        vLabel = 'MARGINAL (ndc < 5)';
+        vDesc = '%GRR conforme mais résolution/discrimination insuffisante';
+      }
+
+      document.getElementById('verdictLabel').textContent = vLabel;
+      document.getElementById('verdictDesc').textContent = vDesc;
+      document.getElementById('kpiGrrSv').textContent = fmt(pctGRR, 2) + ' %';
+      document.getElementById('kpiNdc').textContent = ndc;
+      document.getElementById('kpiGrrTol').textContent = hasTol ? fmt(tolGRR, 2) + ' %' : 'N/A';
+      document.getElementById('kpiTolSpan').textContent = hasTol ? `IT = ${fmt(tolSpan, 3)} mm` : 'Tolérance non renseignée';
+
+      // Automatic Engineering Diagnosis
+      const dominant = EV >= AV ? 'Répétabilité (EV — Équipement)' : 'Reproductibilité (AV — Opérateurs)';
+      const actionReco = EV >= AV
+        ? "Vérifier l'état mécanique de l'instrument, sa résolution, le bridage de la pièce et l'étalonnage."
+        : "Harmoniser la méthode opératoire (mode opératoire standardisé) et former les opérateurs à la prise de mesure.";
+      document.getElementById('diagnosisText').innerHTML =
+        `<strong>Diagnostic Métrologique :</strong> Source d'erreur dominante = <strong>${dominant}</strong> ` +
+        `(EV = ${fmt(pctEV, 2)}% SV vs AV = ${fmt(pctAV, 2)}% SV). ` +
+        `Carte R : <strong>${outOfControlR}</strong> point(s) hors limite UCL<sub>R</sub>. ` +
+        `Carte X&#772; : <strong>${fmt(pctOutsideX, 1)}%</strong> des points hors limites (objectif &ge; 50%).<br/>` +
+        `<strong>Recommandation IATF :</strong> ${actionReco}`;
+
+      // Summary Table
+      const rows = [
+        { name: 'Répétabilité (EV — Équipement)', s: EV, psv: pctEV, ptol: tolEV },
+        { name: 'Reproductibilité (AV — Opérateurs)', s: AV, psv: pctAV, ptol: tolAV },
+        { name: 'Gage R&R Total (GRR)', s: GRR, psv: pctGRR, ptol: tolGRR, hl: true },
+        { name: 'Variation Pièce-à-Pièce (PV)', s: PV, psv: pctPV, ptol: tolPV },
+        { name: 'Variation Totale (TV)', s: TV, psv: 100.0, ptol: tolTV }
+      ];
+      document.getElementById('summaryTableBody').innerHTML = rows.map(row => `
+        <tr class="${row.hl ? 'highlight-row' : ''}">
+          <td class="left">${row.name}</td>
+          <td>${fmt(row.s, 5)}</td>
+          <td>${fmt(6 * row.s, 5)}</td>
+          <td>${fmt(row.psv, 2)} %</td>
+          <td>${row.ptol !== null ? fmt(row.ptol, 2) + ' %' : '—'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('controlStatsStrip').innerHTML = `
+        <span><strong>Moyenne Globale (X&#772;&#772;) :</strong> ${fmt(XdoubleBar, 4)}</span>
+        <span><strong>Étendue Moyenne (R&#772;&#772;) :</strong> ${fmt(RdoubleBar, 4)}</span>
+        <span><strong>LCS Étendues (UCL<sub>R</sub>) :</strong> ${fmt(uclR, 4)}</span>
+        <span><strong>Limites X&#772; (LCL / UCL) :</strong> ${fmt(lclX, 4)} / ${fmt(uclX, 4)}</span>
+        <span><strong>X<sub>DIFF</sub> :</strong> ${fmt(Xdiff, 4)}</span>
+        <span><strong>R<sub>p</sub> :</strong> ${fmt(Rp, 4)}</span>
+      `;
+
+      renderCharts({ pctEV, pctAV, pctGRR, pctPV, labels, rSeries, uclR, RdoubleBar, xbarSeries, uclX, lclX, XdoubleBar });
+    }
+
+    function renderCharts(d) {
+      if (typeof Chart === 'undefined') return;
+      Object.values(charts).forEach(c => { if (c) c.destroy(); });
+
+      // 1. Components Bar Chart
+      charts.comp = new Chart(document.getElementById('chartComponents'), {
+        type: 'bar',
+        data: {
+          labels: ['EV (Répét.)', 'AV (Reprod.)', 'Gage R&R', 'PV (Pièces)'],
+          datasets: [{
+            label: '% Variation d\'Étude (%SV)',
+            data: [d.pctEV, d.pctAV, d.pctGRR, d.pctPV],
+            backgroundColor: [
+              '#3b82f6',
+              '#8b5cf6',
+              d.pctGRR < 10 ? '#059669' : (d.pctGRR <= 30 ? '#d97706' : '#dc2626'),
+              '#0f172a'
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: '%SV' } } }
+        }
+      });
+
+      // 2. R-Chart
+      charts.r = new Chart(document.getElementById('chartR'), {
+        type: 'line',
+        data: {
+          labels: d.labels,
+          datasets: [
+            { label: 'Étendue (R)', data: d.rSeries, borderColor: '#2563eb', backgroundColor: '#2563eb', pointRadius: 3, tension: 0.1 },
+            { label: 'UCL_R', data: d.labels.map(() => d.uclR), borderColor: '#dc2626', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+            { label: 'R̄̄', data: d.labels.map(() => d.RdoubleBar), borderColor: '#059669', borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } },
+          scales: { x: { ticks: { font: { size: 9 }, maxRotation: 60 } } }
+        }
+      });
+
+      // 3. Xbar-Chart
+      charts.xbar = new Chart(document.getElementById('chartXbar'), {
+        type: 'line',
+        data: {
+          labels: d.labels,
+          datasets: [
+            { label: 'Moyenne (X̄)', data: d.xbarSeries, borderColor: '#0f172a', backgroundColor: '#0f172a', pointRadius: 3, tension: 0.1 },
+            { label: 'UCL_X', data: d.labels.map(() => d.uclX), borderColor: '#dc2626', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+            { label: 'LCL_X', data: d.labels.map(() => d.lclX), borderColor: '#dc2626', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+            { label: 'X̄̄', data: d.labels.map(() => d.XdoubleBar), borderColor: '#059669', borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } },
+          scales: { x: { ticks: { font: { size: 9 }, maxRotation: 60 } } }
+        }
+      });
+    }
+
+    function snapshotChartsForPrint() {
+      const pairs = [
+        ['chartComponents', 'imgChartComponents'],
+        ['chartR', 'imgChartR'],
+        ['chartXbar', 'imgChartXbar']
+      ];
+      pairs.forEach(([canvasId, imgId]) => {
+        const c = document.getElementById(canvasId);
+        const img = document.getElementById(imgId);
+        if (c && img) {
+          try { img.src = c.toDataURL('image/png', 1.0); } catch (e) {}
+        }
+      });
+    }
+
+    function exportPDF() {
+      syncPrintFields();
+      snapshotChartsForPrint();
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (e) {
+          showToast('Ouvrez le lien dans Chrome ou Safari pour exporter le PDF.');
+        }
+      }, 150);
+    }
+
+    window.addEventListener('beforeprint', () => {
+      syncPrintFields();
+      snapshotChartsForPrint();
+    });
+
+    // Excel Paste Modal
+    function openPasteModal() {
+      document.getElementById('pasteInput').value = '';
+      document.getElementById('pasteModal').classList.add('open');
+    }
+    function closePasteModal() {
+      document.getElementById('pasteModal').classList.remove('open');
+    }
+    function applyExcelPaste() {
+      const raw = document.getElementById('pasteInput').value.trim();
+      if (!raw) { showToast('Aucune donnée détectée.'); return; }
+      const { k, n, r } = getDims();
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let applied = 0;
+      for (let p = 0; p < Math.min(n, lines.length); p++) {
+        const cols = lines[p].split(/[\t;]+|\s{2,}/).map(v => parseFloat(v.replace(',', '.')));
+        for (let o = 0; o < k; o++) {
+          for (let t = 0; t < r; t++) {
+            const idx = o * r + t;
+            if (!Number.isNaN(cols[idx])) {
+              currentData[p][o][t] = cols[idx];
+              applied++;
+            }
+          }
+        }
+      }
+      closePasteModal();
+      renderGrid();
+      calculateAll();
+      showToast(`${applied} mesures importées avec succès !`);
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const todayISO = new Date().toISOString().split('T')[0];
+      document.getElementById('metaDate').value = todayISO;
+      loadSample('ok');
+    });
+  </script>
+</body>
+</html>
