@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSA Gage R&amp;R Analyzer — AIAG 4ème Édition | IATF 16949</title>
+  <title>MSA Gage R&amp;R Analyzer — AIAG 4th Ed. | IATF 16949</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -26,10 +26,10 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Tahoma, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       padding-bottom: 48px;
     }
 
@@ -37,7 +37,7 @@
     .topbar {
       background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
       color: #fff;
-      padding: 20px 24px;
+      padding: 18px 24px;
       border-bottom: 4px solid var(--accent);
     }
     .topbar-inner {
@@ -49,6 +49,49 @@
       align-items: center;
       gap: 16px;
     }
+    .topbar-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    [dir="rtl"] .topbar-right {
+      align-items: flex-start;
+    }
+    @media (max-width: 768px) {
+      .topbar-right, [dir="rtl"] .topbar-right {
+        align-items: flex-start;
+        width: 100%;
+      }
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .lang-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn:hover { color: #fff; }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+    }
+
     .brand-title {
       font-size: 1.35rem;
       font-weight: 800;
@@ -69,20 +112,20 @@
       padding: 3px 10px;
       border-radius: 999px;
       margin-bottom: 6px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
     /* Action Bar */
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
     .btn {
       border: none;
       border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
+      padding: 9px 14px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -138,7 +181,7 @@
       font-weight: 800;
       color: var(--navy);
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
     }
     .card-meta {
       font-size: 0.8rem;
@@ -223,7 +266,7 @@
       color: var(--muted);
     }
     .kpi-value {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 800;
       margin: 4px 0;
       color: var(--navy);
@@ -250,6 +293,10 @@
       font-size: 0.9rem;
       color: #1e3a8a;
     }
+    [dir="rtl"] .diagnosis-box {
+      border-left: none;
+      border-right: 4px solid var(--accent);
+    }
 
     /* Tables */
     .table-wrap {
@@ -274,6 +321,7 @@
       text-transform: uppercase;
     }
     td.left, th.left { text-align: left; }
+    [dir="rtl"] td.left, [dir="rtl"] th.left { text-align: right; }
     tbody tr:nth-child(even) { background: #f8fafc; }
     tr.highlight-row {
       background: #eff6ff !important;
@@ -288,6 +336,7 @@
       text-align: center;
       font-size: 0.84rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      direction: ltr;
     }
     .data-input:focus {
       outline: none;
@@ -299,7 +348,7 @@
     .stats-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       margin-top: 14px;
       padding: 12px 14px;
       background: #f8fafc;
@@ -393,6 +442,7 @@
       border-radius: 8px;
       font-family: ui-monospace, monospace;
       font-size: 0.82rem;
+      direction: ltr;
     }
 
     /* Toast */
@@ -410,9 +460,15 @@
       z-index: 1000;
       max-width: 340px;
     }
+    [dir="rtl"] .toast {
+      right: auto;
+      left: 20px;
+    }
 
     /* Print Header (only visible in PDF) */
     .print-header { display: none; }
+    .print-header-meta { text-align: right; font-size: 10px; color: #334155; }
+    [dir="rtl"] .print-header-meta { text-align: left; }
 
     /* Demo Branding Footer (Screen & Print) */
     .demo-footer {
@@ -425,13 +481,13 @@
       color: var(--muted);
       line-height: 1.6;
     }
-    .demo-footer strong {
-      color: var(--navy);
-    }
+    .demo-footer strong { color: var(--navy); }
     .demo-footer a {
       color: var(--accent);
       text-decoration: none;
       font-weight: 600;
+      direction: ltr;
+      display: inline-block;
     }
     .demo-footer .demo-tag {
       display: inline-block;
@@ -441,7 +497,7 @@
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 4px;
-      margin-right: 6px;
+      margin-inline-end: 6px;
       letter-spacing: 0.4px;
       text-transform: uppercase;
     }
@@ -493,15 +549,24 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div>
-        <div class="badge-norm">AIAG MSA 4ÈME ÉDITION &bull; IATF 16949 § 7.1.5.1.1</div>
-        <div class="brand-title">MSA Gage R&amp;R Analyzer</div>
-        <div class="brand-sub">Méthode Moyenne et Étendue (X&#772; &amp; R) — Industrie Automobile &amp; Métrologie</div>
+        <div class="badge-norm" data-i18n="badgeNorm">AIAG MSA 4ÈME ÉDITION • IATF 16949 § 7.1.5.1.1</div>
+        <div class="brand-title" data-i18n="brandTitle">MSA Gage R&amp;R Analyzer</div>
+        <div class="brand-sub" data-i18n="brandSub">Méthode Moyenne et Étendue (X̄ &amp; R) — Industrie Automobile &amp; Métrologie</div>
       </div>
-      <div class="actions">
-        <button class="btn btn-outline" type="button" onclick="loadSample('ok')">Exemple Conforme</button>
-        <button class="btn btn-outline" type="button" onclick="loadSample('nok')">Exemple Non-Conforme</button>
-        <button class="btn btn-primary" type="button" onclick="openPasteModal()">Coller depuis Excel</button>
-        <button class="btn btn-success" type="button" onclick="exportPDF()">Exporter Rapport PDF</button>
+
+      <div class="topbar-right">
+        <div class="lang-switcher no-print" role="group" aria-label="Language">
+          <button class="lang-btn active" id="btnLang_fr" type="button" onclick="setLanguage('fr')">FR</button>
+          <button class="lang-btn" id="btnLang_en" type="button" onclick="setLanguage('en')">EN</button>
+          <button class="lang-btn" id="btnLang_ar" type="button" onclick="setLanguage('ar')">العربية</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-outline" type="button" onclick="loadSample('ok')" data-i18n="btnSampleOk">Exemple Conforme</button>
+          <button class="btn btn-outline" type="button" onclick="loadSample('nok')" data-i18n="btnSampleNok">Exemple Non-Conforme</button>
+          <button class="btn btn-primary" type="button" onclick="openPasteModal()" data-i18n="btnPasteExcel">Coller depuis Excel</button>
+          <button class="btn btn-success" type="button" onclick="exportPDF()" data-i18n="btnExportPdf">Exporter Rapport PDF</button>
+        </div>
       </div>
     </div>
   </header>
@@ -511,61 +576,61 @@
     <!-- Print-only Official Audit Header -->
     <div class="print-header">
       <div>
-        <div style="font-size:15px;font-weight:800;color:#0f172a;">RAPPORT D'ANALYSE DES SYSTÈMES DE MESURE (MSA)</div>
-        <div style="font-size:11px;font-weight:700;color:#2563eb;">ÉTUDE GAGE R&amp;R — MÉTHODE MOYENNE ET ÉTENDUE (X&#772; &amp; R)</div>
-        <div style="font-size:10px;color:#475569;margin-top:2px;">Référentiel : AIAG MSA 4ème Édition | Exigence IATF 16949 § 7.1.5.1.1</div>
+        <div style="font-size:15px;font-weight:800;color:#0f172a;" data-i18n="printTitle">RAPPORT D'ANALYSE DES SYSTÈMES DE MESURE (MSA)</div>
+        <div style="font-size:11px;font-weight:700;color:#2563eb;" data-i18n="printSub">ÉTUDE GAGE R&amp;R — MÉTHODE MOYENNE ET ÉTENDUE (X̄ &amp; R)</div>
+        <div style="font-size:10px;color:#475569;margin-top:2px;" data-i18n="printRef">Référentiel : AIAG MSA 4ème Édition | Exigence IATF 16949 § 7.1.5.1.1</div>
       </div>
-      <div style="text-align:right;font-size:10px;color:#334155;">
-        <div><strong>Réf. Doc :</strong> MSA-GRR-IATF</div>
-        <div><strong>Date d'édition :</strong> <span id="printEditionDate"></span></div>
+      <div class="print-header-meta">
+        <div><strong data-i18n="printDocRefLabel">Réf. Doc :</strong> MSA-GRR-IATF</div>
+        <div><strong data-i18n="printDateLabel">Date d'édition :</strong> <span id="printEditionDate"></span></div>
       </div>
     </div>
 
     <!-- 1. Metadata -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">1. Métadonnées &amp; Identification Audit</h2>
-        <span class="card-meta" id="studyMetaSummary">10 Pièces &bull; 3 Opérateurs &bull; 3 Essais (N = 90)</span>
+        <h2 class="card-title" data-i18n="sec1Title">1. Métadonnées &amp; Identification Audit</h2>
+        <span class="card-meta" id="studyMetaSummary">10 Pièces • 3 Opérateurs • 3 Essais (N = 90)</span>
       </div>
       <div class="meta-grid">
         <div class="field">
-          <label for="metaCompany">Entreprise / Usine</label>
+          <label for="metaCompany" data-i18n="lblCompany">Entreprise / Usine</label>
           <input id="metaCompany" type="text" value="Automotive Precision Maroc — Usine Tanger" oninput="syncPrintFields()" />
           <div class="print-val" id="p_metaCompany"></div>
         </div>
         <div class="field">
-          <label for="metaInstrument">Instrument (ID &amp; Désignation)</label>
+          <label for="metaInstrument" data-i18n="lblInstrument">Instrument (ID &amp; Désignation)</label>
           <input id="metaInstrument" type="text" value="MIC-042 / Micromètre digital 0-25 mm (0.001 mm)" oninput="syncPrintFields()" />
           <div class="print-val" id="p_metaInstrument"></div>
         </div>
         <div class="field">
-          <label for="metaPart">Référence &amp; Désignation Pièce</label>
+          <label for="metaPart" data-i18n="lblPart">Référence &amp; Désignation Pièce</label>
           <input id="metaPart" type="text" value="ARB-250-X4 / Arbre de transmission" oninput="syncPrintFields()" />
           <div class="print-val" id="p_metaPart"></div>
         </div>
         <div class="field">
-          <label for="metaChar">Caractéristique Mesurée</label>
+          <label for="metaChar" data-i18n="lblChar">Caractéristique Mesurée</label>
           <input id="metaChar" type="text" value="Diamètre portée Ø 25.00 ± 0.15 mm" oninput="syncPrintFields()" />
           <div class="print-val" id="p_metaChar"></div>
         </div>
         <div class="field">
-          <label for="metaLSL">Tolérance Inf. (LSL)</label>
+          <label for="metaLSL" data-i18n="lblLSL">Tolérance Inf. (LSL)</label>
           <input id="metaLSL" type="number" step="any" value="24.85" oninput="calculateAll()" />
           <div class="print-val" id="p_metaLSL"></div>
         </div>
         <div class="field">
-          <label for="metaUSL">Tolérance Sup. (USL)</label>
+          <label for="metaUSL" data-i18n="lblUSL">Tolérance Sup. (USL)</label>
           <input id="metaUSL" type="number" step="any" value="25.15" oninput="calculateAll()" />
           <div class="print-val" id="p_metaUSL"></div>
         </div>
         <div class="field">
-          <label for="metaDate">Date de l'étude</label>
+          <label for="metaDate" data-i18n="lblDate">Date de l'étude</label>
           <input id="metaDate" type="date" oninput="syncPrintFields()" />
           <div class="print-val" id="p_metaDate"></div>
         </div>
         <div class="field">
-          <label for="metaEngineer">Responsable Métrologie / Qualité</label>
-          <input id="metaEngineer" type="text" value="Ing. Qualité & Métrologie" oninput="syncPrintFields()" />
+          <label for="metaEngineer" data-i18n="lblEngineer">Responsable Métrologie / Qualité</label>
+          <input id="metaEngineer" type="text" value="Ing. Qualité &amp; Métrologie" oninput="syncPrintFields()" />
           <div class="print-val" id="p_metaEngineer"></div>
         </div>
       </div>
@@ -574,51 +639,49 @@
     <!-- 2. Verdict & KPIs -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">2. Verdict Norme AIAG 4ème Édition</h2>
-        <span class="card-meta">Critères : %GRR &lt; 10% (Apte) | 10–30% (Marginal) | &gt; 30% (Non-Conforme) | ndc &ge; 5</span>
+        <h2 class="card-title" data-i18n="sec2Title">2. Verdict Norme AIAG 4ème Édition</h2>
+        <span class="card-meta" data-i18n="sec2Criteria">Critères : %GRR &lt; 10% (Apte) | 10–30% (Marginal) | &gt; 30% (Non-Conforme) | ndc ≥ 5</span>
       </div>
       <div class="verdict-grid">
         <div class="kpi-box" id="verdictBox">
-          <div class="kpi-label">Décision Finale Audit</div>
+          <div class="kpi-label" data-i18n="kpiDecisionLbl">Décision Finale Audit</div>
           <div class="kpi-value" id="verdictLabel">—</div>
           <div class="kpi-sub" id="verdictDesc">—</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">% GRR (% Variation d'Étude)</div>
+          <div class="kpi-label" data-i18n="kpiGrrLbl">% GRR (% Variation d'Étude)</div>
           <div class="kpi-value" id="kpiGrrSv">—</div>
-          <div class="kpi-sub">Seuil cible : &lt; 10%</div>
+          <div class="kpi-sub" data-i18n="kpiGrrSub">Seuil cible : &lt; 10%</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">ndc (Catégories Distinctes)</div>
+          <div class="kpi-label" data-i18n="kpiNdcLbl">ndc (Catégories Distinctes)</div>
           <div class="kpi-value" id="kpiNdc">—</div>
-          <div class="kpi-sub">Seuil minimal AIAG : &ge; 5</div>
+          <div class="kpi-sub" data-i18n="kpiNdcSub">Seuil minimal AIAG : ≥ 5</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">% GRR / Tolérance</div>
+          <div class="kpi-label" data-i18n="kpiTolLbl">% GRR / Tolérance</div>
           <div class="kpi-value" id="kpiGrrTol">—</div>
           <div class="kpi-sub" id="kpiTolSpan">IT = USL - LSL</div>
         </div>
       </div>
-      <div class="diagnosis-box" id="diagnosisText">
-        Calcul en cours...
-      </div>
+      <div class="diagnosis-box" id="diagnosisText"></div>
     </section>
 
     <!-- 3. Variation Components Table -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">3. Synthèse des Composantes de Variation (X&#772; &amp; R)</h2>
-        <span class="card-meta" id="constantsBadge">K1=— | K2=— | K3=— | D4=— | A2=—</span>
+        <h2 class="card-title" data-i18n="sec3Title">3. Synthèse des Composantes de Variation (X̄ &amp; R)</h2>
+        <span class="card-meta" id="constantsBadge" style="direction:ltr;">K1=— | K2=— | K3=— | D4=— | A2=—</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th class="left">Source de Variation</th>
-              <th>Écart-Type (&sigma;)</th>
-              <th>Variation d'Étude (6&sigma;)</th>
-              <th>% Variation d'Étude (%SV)</th>
-              <th>% Tolérance (%Tol)</th>
+              <th class="left" data-i18n="thSource">Source de Variation</th>
+              <th data-i18n="thSigma">Écart-Type (σ)</th>
+              <th data-i18n="thSV">Variation d'Étude (6σ)</th>
+              <th data-i18n="thPctSV">% Variation d'Étude (%SV)</th>
+              <th data-i18n="thPctTol">% Tolérance (%Tol)</th>
             </tr>
           </thead>
           <tbody id="summaryTableBody"></tbody>
@@ -630,27 +693,27 @@
     <!-- 4. Charts -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">4. Analyse Graphique MSA</h2>
-        <span class="card-meta">Visualisation des composantes &amp; cartes de contrôle R et X&#772;</span>
+        <h2 class="card-title" data-i18n="sec4Title">4. Analyse Graphique MSA</h2>
+        <span class="card-meta" data-i18n="sec4Sub">Visualisation des composantes &amp; cartes de contrôle R et X̄</span>
       </div>
       <div class="charts-grid">
         <div class="chart-card">
-          <div class="chart-title">Composantes de Variation (%SV)</div>
-          <div class="chart-sub">Seuils AIAG : 10% (Vert) et 30% (Rouge)</div>
+          <div class="chart-title" data-i18n="chart1Title">Composantes de Variation (%SV)</div>
+          <div class="chart-sub" data-i18n="chart1Sub">Seuils AIAG : 10% (Vert) et 30% (Rouge)</div>
           <div class="chart-box"><canvas id="chartComponents"></canvas></div>
-          <img class="print-chart-img" id="imgChartComponents" alt="Composantes de variation" />
+          <img class="print-chart-img" id="imgChartComponents" alt="Variation Components" />
         </div>
         <div class="chart-card">
-          <div class="chart-title">Carte des Étendues (R-Chart)</div>
-          <div class="chart-sub">Stabilité de la répétabilité par opérateur &amp; pièce</div>
+          <div class="chart-title" data-i18n="chart2Title">Carte des Étendues (R-Chart)</div>
+          <div class="chart-sub" data-i18n="chart2Sub">Stabilité de la répétabilité par opérateur &amp; pièce</div>
           <div class="chart-box"><canvas id="chartR"></canvas></div>
-          <img class="print-chart-img" id="imgChartR" alt="Carte des étendues" />
+          <img class="print-chart-img" id="imgChartR" alt="R-Chart" />
         </div>
         <div class="chart-card">
-          <div class="chart-title">Carte des Moyennes (X&#772;-Chart)</div>
-          <div class="chart-sub">Pouvoir de discrimination pièce-à-pièce (&ge; 50% hors limites)</div>
+          <div class="chart-title" data-i18n="chart3Title">Carte des Moyennes (X̄-Chart)</div>
+          <div class="chart-sub" data-i18n="chart3Sub">Pouvoir de discrimination pièce-à-pièce (≥ 50% hors limites)</div>
           <div class="chart-box"><canvas id="chartXbar"></canvas></div>
-          <img class="print-chart-img" id="imgChartXbar" alt="Carte des moyennes" />
+          <img class="print-chart-img" id="imgChartXbar" alt="Xbar-Chart" />
         </div>
       </div>
     </section>
@@ -658,37 +721,37 @@
     <!-- 5. Data Entry Matrix (hidden on print to keep PDF clean) -->
     <section class="card" id="dataSection">
       <div class="card-header">
-        <h2 class="card-title">5. Saisie des Mesures (Matrice Opérateurs &times; Pièces &times; Essais)</h2>
-        <span class="card-meta">Recalcul instantané à chaque modification</span>
+        <h2 class="card-title" data-i18n="sec5Title">5. Saisie des Mesures (Matrice Opérateurs × Pièces × Essais)</h2>
+        <span class="card-meta" data-i18n="sec5Sub">Recalcul instantané à chaque modification</span>
       </div>
 
       <div class="config-bar">
         <div class="field">
-          <label for="cfgOps">Nb. Opérateurs (k)</label>
+          <label for="cfgOps" data-i18n="lblOps">Nb. Opérateurs (k)</label>
           <select id="cfgOps" onchange="rebuildGrid()">
-            <option value="2">2 Opérateurs</option>
-            <option value="3" selected>3 Opérateurs</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
           </select>
         </div>
         <div class="field">
-          <label for="cfgParts">Nb. Pièces (n)</label>
+          <label for="cfgParts" data-i18n="lblParts">Nb. Pièces (n)</label>
           <select id="cfgParts" onchange="rebuildGrid()">
-            <option value="5">5 Pièces</option>
-            <option value="6">6 Pièces</option>
-            <option value="7">7 Pièces</option>
-            <option value="8">8 Pièces</option>
-            <option value="9">9 Pièces</option>
-            <option value="10" selected>10 Pièces</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10" selected>10</option>
           </select>
         </div>
         <div class="field">
-          <label for="cfgTrials">Nb. Essais (r)</label>
+          <label for="cfgTrials" data-i18n="lblTrials">Nb. Essais (r)</label>
           <select id="cfgTrials" onchange="rebuildGrid()">
-            <option value="2">2 Essais</option>
-            <option value="3" selected>3 Essais</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
           </select>
         </div>
-        <button class="btn btn-light" type="button" onclick="openPasteModal()">Coller Tableau Excel</button>
+        <button class="btn btn-light" type="button" onclick="openPasteModal()" data-i18n="btnPasteTable">Coller Tableau Excel</button>
       </div>
 
       <div class="table-wrap" id="dataTableContainer"></div>
@@ -697,20 +760,20 @@
     <!-- 6. Audit Signatures -->
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">6. Validation &amp; Approbation Qualité (Audit IATF 16949)</h2>
+        <h2 class="card-title" data-i18n="sec6Title">6. Validation &amp; Approbation Qualité (Audit IATF 16949)</h2>
       </div>
       <div class="sig-grid">
         <div class="sig-box">
-          <div class="sig-title">Préparé par (Métrologie)</div>
-          <div class="sig-line">Nom, Date &amp; Signature</div>
+          <div class="sig-title" data-i18n="sig1Title">Préparé par (Métrologie)</div>
+          <div class="sig-line" data-i18n="sigLine">Nom, Date &amp; Signature</div>
         </div>
         <div class="sig-box">
-          <div class="sig-title">Vérifié par (Ing. Qualité)</div>
-          <div class="sig-line">Nom, Date &amp; Signature</div>
+          <div class="sig-title" data-i18n="sig2Title">Vérifié par (Ing. Qualité)</div>
+          <div class="sig-line" data-i18n="sigLine">Nom, Date &amp; Signature</div>
         </div>
         <div class="sig-box">
-          <div class="sig-title">Approuvé par (Resp. Qualité)</div>
-          <div class="sig-line">Nom, Date &amp; Visa</div>
+          <div class="sig-title" data-i18n="sig3Title">Approuvé par (Resp. Qualité)</div>
+          <div class="sig-line" data-i18n="sigLineVisa">Nom, Date &amp; Visa</div>
         </div>
       </div>
     </section>
@@ -718,11 +781,11 @@
     <!-- Demo Branding & Enterprise Contact Footer -->
     <footer class="demo-footer">
       <div>
-        <span class="demo-tag">Version Démo</span>
-        Développé par <strong>BOUDRAA KHALID</strong> — Ingénierie de la Métrologie &amp; Qualité (IATF 16949)
+        <span class="demo-tag" data-i18n="demoTag">Version Démo</span>
+        <span data-i18n="footerDevPrefix">Développé par</span> <strong>BOUDRAA KHALID</strong> — <span data-i18n="footerRole">Ingénierie de la Métrologie &amp; Qualité (IATF 16949)</span>
       </div>
       <div>
-        Version Entreprise sur-mesure (Logo usine, méthode ANOVA, archivage &amp; modules SPC / Parc Métrologique) :
+        <span data-i18n="footerEnterprise">Version Entreprise sur-mesure (Logo usine, méthode ANOVA, archivage &amp; modules SPC / Parc Métrologique) :</span>
         <a href="mailto:boudraakhalid99@gmail.com">boudraakhalid99@gmail.com</a>
       </div>
     </footer>
@@ -732,14 +795,14 @@
   <!-- Modal Excel Paste -->
   <div class="modal-backdrop" id="pasteModal">
     <div class="modal">
-      <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:6px;">Importer des mesures depuis Excel</h3>
-      <p style="font-size:0.84rem;color:var(--muted);">
-        Copiez vos lignes de mesures depuis Excel (1 ligne = 1 pièce, colonnes = Op1 Essai1, Op1 Essai2... puis Op2...) et collez-les ci-dessous. Les virgules françaises (<code>25,04</code>) sont automatiquement converties.
+      <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:6px;" data-i18n="modalTitle">Importer des mesures depuis Excel</h3>
+      <p style="font-size:0.84rem;color:var(--muted);" data-i18n="modalDesc">
+        Copiez vos lignes de mesures depuis Excel (1 ligne = 1 pièce, colonnes = Op1 Essai1, Op1 Essai2... puis Op2...) et collez-les ci-dessous. Les virgules françaises (25,04) sont automatiquement converties.
       </p>
-      <textarea id="pasteInput" placeholder="Ex:&#10;25,012&#9;25,014&#9;25,013&#9;25,015&#9;25,013&#9;25,014..."></textarea>
+      <textarea id="pasteInput" placeholder="25,012&#9;25,014&#9;25,013&#9;25,015&#9;25,013&#9;25,014..."></textarea>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button class="btn btn-light" type="button" onclick="closePasteModal()">Annuler</button>
-        <button class="btn btn-primary" type="button" onclick="applyExcelPaste()">Appliquer les données</button>
+        <button class="btn btn-light" type="button" onclick="closePasteModal()" data-i18n="btnCancel">Annuler</button>
+        <button class="btn btn-primary" type="button" onclick="applyExcelPaste()" data-i18n="btnApply">Appliquer les données</button>
       </div>
     </div>
   </div>
@@ -747,6 +810,357 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // Complete Trilingual Dictionary (FR / EN / AR)
+    const I18N = {
+      fr: {
+        dir: 'ltr',
+        locale: 'fr-FR',
+        pageTitle: 'MSA Gage R&R Analyzer — AIAG 4ème Édition | IATF 16949',
+        badgeNorm: 'AIAG MSA 4ÈME ÉDITION • IATF 16949 § 7.1.5.1.1',
+        brandTitle: 'MSA Gage R&R Analyzer',
+        brandSub: 'Méthode Moyenne et Étendue (X̄ & R) — Industrie Automobile & Métrologie',
+        btnSampleOk: 'Exemple Conforme',
+        btnSampleNok: 'Exemple Non-Conforme',
+        btnPasteExcel: 'Coller depuis Excel',
+        btnExportPdf: 'Exporter Rapport PDF',
+        printTitle: "RAPPORT D'ANALYSE DES SYSTÈMES DE MESURE (MSA)",
+        printSub: 'ÉTUDE GAGE R&R — MÉTHODE MOYENNE ET ÉTENDUE (X̄ & R)',
+        printRef: 'Référentiel : AIAG MSA 4ème Édition | Exigence IATF 16949 § 7.1.5.1.1',
+        printDocRefLabel: 'Réf. Doc :',
+        printDateLabel: "Date d'édition :",
+        sec1Title: '1. Métadonnées & Identification Audit',
+        lblCompany: 'Entreprise / Usine',
+        lblInstrument: 'Instrument (ID & Désignation)',
+        lblPart: 'Référence & Désignation Pièce',
+        lblChar: 'Caractéristique Mesurée',
+        lblLSL: 'Tolérance Inf. (LSL)',
+        lblUSL: 'Tolérance Sup. (USL)',
+        lblDate: "Date de l'étude",
+        lblEngineer: 'Responsable Métrologie / Qualité',
+        sec2Title: '2. Verdict Norme AIAG 4ème Édition',
+        sec2Criteria: 'Critères : %GRR < 10% (Apte) | 10–30% (Marginal) | > 30% (Non-Conforme) | ndc ≥ 5',
+        kpiDecisionLbl: 'Décision Finale Audit',
+        kpiGrrLbl: "% GRR (% Variation d'Étude)",
+        kpiGrrSub: 'Seuil cible : < 10%',
+        kpiNdcLbl: 'ndc (Catégories Distinctes)',
+        kpiNdcSub: 'Seuil minimal AIAG : ≥ 5',
+        kpiTolLbl: '% GRR / Tolérance',
+        sec3Title: '3. Synthèse des Composantes de Variation (X̄ & R)',
+        thSource: 'Source de Variation',
+        thSigma: 'Écart-Type (σ)',
+        thSV: "Variation d'Étude (6σ)",
+        thPctSV: "% Variation d'Étude (%SV)",
+        thPctTol: '% Tolérance (%Tol)',
+        sec4Title: '4. Analyse Graphique MSA',
+        sec4Sub: 'Visualisation des composantes & cartes de contrôle R et X̄',
+        chart1Title: 'Composantes de Variation (%SV)',
+        chart1Sub: 'Seuils AIAG : 10% (Vert) et 30% (Rouge)',
+        chart2Title: 'Carte des Étendues (R-Chart)',
+        chart2Sub: 'Stabilité de la répétabilité par opérateur & pièce',
+        chart3Title: 'Carte des Moyennes (X̄-Chart)',
+        chart3Sub: 'Pouvoir de discrimination pièce-à-pièce (≥ 50% hors limites)',
+        sec5Title: '5. Saisie des Mesures (Matrice Opérateurs × Pièces × Essais)',
+        sec5Sub: 'Recalcul instantané à chaque modification',
+        lblOps: 'Nb. Opérateurs (k)',
+        lblParts: 'Nb. Pièces (n)',
+        lblTrials: 'Nb. Essais (r)',
+        btnPasteTable: 'Coller Tableau Excel',
+        sec6Title: '6. Validation & Approbation Qualité (Audit IATF 16949)',
+        sig1Title: 'Préparé par (Métrologie)',
+        sig2Title: 'Vérifié par (Ing. Qualité)',
+        sig3Title: 'Approuvé par (Resp. Qualité)',
+        sigLine: 'Nom, Date & Signature',
+        sigLineVisa: 'Nom, Date & Visa',
+        demoTag: 'Version Démo',
+        footerDevPrefix: 'Développé par',
+        footerRole: 'Ingénierie de la Métrologie & Qualité (IATF 16949)',
+        footerEnterprise: 'Version Entreprise sur-mesure (Logo usine, méthode ANOVA, archivage & modules SPC / Parc Métrologique) :',
+        modalTitle: 'Importer des mesures depuis Excel',
+        modalDesc: 'Copiez vos lignes de mesures depuis Excel (1 ligne = 1 pièce, colonnes = Op1 Essai1, Op1 Essai2... puis Op2...) et collez-les ci-dessous. Les virgules françaises (25,04) sont automatiquement converties.',
+        btnCancel: 'Annuler',
+        btnApply: 'Appliquer les données',
+        // Dynamic texts
+        unitOps: 'Opérateurs',
+        unitParts: 'Pièces',
+        unitTrials: 'Essais',
+        studySummary: (n, k, r) => `${n} Pièces • ${k} Opérateurs • ${r} Essais (N = ${n*k*r})`,
+        colPart: 'Pièce',
+        opNames: ['Opérateur A', 'Opérateur B', 'Opérateur C'],
+        trialPrefix: 'E',
+        partPrefix: 'P',
+        vAcceptable: 'ACCEPTABLE',
+        vAcceptableDesc: 'Système de mesure apte et conforme IATF 16949',
+        vMarginal: 'MARGINAL',
+        vMarginalDesc: 'Acceptable sous conditions (criticité, coût & accord client)',
+        vInacceptable: 'INACCEPTABLE',
+        vInacceptableDesc: 'Système non conforme — Action corrective obligatoire',
+        vMarginalNdc: 'MARGINAL (ndc < 5)',
+        vMarginalNdcDesc: '%GRR conforme mais résolution/discrimination insuffisante',
+        tolSpanText: (val) => `IT = ${val} mm`,
+        tolMissing: 'Tolérance non renseignée',
+        domEV: 'Répétabilité (EV — Équipement)',
+        domAV: 'Reproductibilité (AV — Opérateurs)',
+        recoEV: "Vérifier l'état mécanique de l'instrument, sa résolution, le bridage de la pièce et l'étalonnage.",
+        recoAV: 'Harmoniser la méthode opératoire (mode opératoire standardisé) et former les opérateurs à la prise de mesure.',
+        diagHtml: (dom, pctEV, pctAV, oocR, pctOutX, reco) =>
+          `<strong>Diagnostic Métrologique :</strong> Source d'erreur dominante = <strong>${dom}</strong> ` +
+          `(EV = ${pctEV}% SV vs AV = ${pctAV}% SV). ` +
+          `Carte R : <strong>${oocR}</strong> point(s) hors limite UCL<sub>R</sub>. ` +
+          `Carte X̄ : <strong>${pctOutX}%</strong> des points hors limites (objectif ≥ 50%).<br/>` +
+          `<strong>Recommandation IATF :</strong> ${reco}`,
+        rowEV: 'Répétabilité (EV — Équipement)',
+        rowAV: 'Reproductibilité (AV — Opérateurs)',
+        rowGRR: 'Gage R&R Total (GRR)',
+        rowPV: 'Variation Pièce-à-Pièce (PV)',
+        rowTV: 'Variation Totale (TV)',
+        statXbar: 'Moyenne Globale (X̄̄) :',
+        statRbar: 'Étendue Moyenne (R̄̄) :',
+        statUclR: 'LCS Étendues (UCL<sub>R</sub>) :',
+        statLimX: 'Limites X̄ (LCL / UCL) :',
+        chartBarLabels: ['EV (Répét.)', 'AV (Reprod.)', 'Gage R&R', 'PV (Pièces)'],
+        chartBarDataset: "% Variation d'Étude (%SV)",
+        chartRLabel: 'Étendue (R)',
+        chartXLabel: 'Moyenne (X̄)',
+        toastOk: 'Exemple Conforme IATF 16949 chargé.',
+        toastNok: 'Exemple Non-Conforme chargé (Action corrective requise).',
+        toastNoData: 'Aucune donnée détectée.',
+        toastImported: (c) => `${c} mesures importées avec succès !`,
+        toastPrintFallback: 'Ouvrez le lien dans Chrome ou Safari pour exporter le PDF.'
+      },
+      en: {
+        dir: 'ltr',
+        locale: 'en-GB',
+        pageTitle: 'MSA Gage R&R Analyzer — AIAG 4th Edition | IATF 16949',
+        badgeNorm: 'AIAG MSA 4TH EDITION • IATF 16949 § 7.1.5.1.1',
+        brandTitle: 'MSA Gage R&R Analyzer',
+        brandSub: 'Average & Range Method (X̄ & R) — Automotive Industry & Metrology',
+        btnSampleOk: 'Compliant Sample',
+        btnSampleNok: 'Non-Compliant Sample',
+        btnPasteExcel: 'Paste from Excel',
+        btnExportPdf: 'Export PDF Report',
+        printTitle: 'MEASUREMENT SYSTEMS ANALYSIS (MSA) REPORT',
+        printSub: 'GAGE R&R STUDY — AVERAGE & RANGE METHOD (X̄ & R)',
+        printRef: 'Standard: AIAG MSA 4th Edition | IATF 16949 § 7.1.5.1.1 Requirement',
+        printDocRefLabel: 'Doc Ref:',
+        printDateLabel: 'Issue Date:',
+        sec1Title: '1. Audit Metadata & Identification',
+        lblCompany: 'Company / Plant',
+        lblInstrument: 'Instrument (ID & Description)',
+        lblPart: 'Part Number & Description',
+        lblChar: 'Measured Characteristic',
+        lblLSL: 'Lower Spec Limit (LSL)',
+        lblUSL: 'Upper Spec Limit (USL)',
+        lblDate: 'Study Date',
+        lblEngineer: 'Metrology / Quality Lead',
+        sec2Title: '2. AIAG 4th Edition Verdict',
+        sec2Criteria: 'Criteria: %GRR < 10% (Acceptable) | 10–30% (Marginal) | > 30% (Unacceptable) | ndc ≥ 5',
+        kpiDecisionLbl: 'Final Audit Decision',
+        kpiGrrLbl: '% GRR (% Study Variation)',
+        kpiGrrSub: 'Target threshold: < 10%',
+        kpiNdcLbl: 'ndc (Distinct Categories)',
+        kpiNdcSub: 'AIAG minimum threshold: ≥ 5',
+        kpiTolLbl: '% GRR / Tolerance',
+        sec3Title: '3. Variation Components Summary (X̄ & R)',
+        thSource: 'Source of Variation',
+        thSigma: 'Std. Dev (σ)',
+        thSV: 'Study Variation (6σ)',
+        thPctSV: '% Study Variation (%SV)',
+        thPctTol: '% Tolerance (%Tol)',
+        sec4Title: '4. MSA Graphical Analysis',
+        sec4Sub: 'Variation components & R / X̄ control charts',
+        chart1Title: 'Variation Components (%SV)',
+        chart1Sub: 'AIAG Thresholds: 10% (Green) and 30% (Red)',
+        chart2Title: 'Range Control Chart (R-Chart)',
+        chart2Sub: 'Repeatability stability by operator & part',
+        chart3Title: 'Average Control Chart (X̄-Chart)',
+        chart3Sub: 'Part-to-part discrimination power (≥ 50% outside limits)',
+        sec5Title: '5. Measurement Data Entry (Operators × Parts × Trials Matrix)',
+        sec5Sub: 'Instant recalculation on every change',
+        lblOps: 'No. of Operators (k)',
+        lblParts: 'No. of Parts (n)',
+        lblTrials: 'No. of Trials (r)',
+        btnPasteTable: 'Paste Excel Table',
+        sec6Title: '6. Quality Validation & Approval (IATF 16949 Audit)',
+        sig1Title: 'Prepared by (Metrology)',
+        sig2Title: 'Verified by (Quality Eng.)',
+        sig3Title: 'Approved by (Quality Mgr.)',
+        sigLine: 'Name, Date & Signature',
+        sigLineVisa: 'Name, Date & Approval',
+        demoTag: 'Demo Version',
+        footerDevPrefix: 'Developed by',
+        footerRole: 'Metrology & Quality Engineering (IATF 16949)',
+        footerEnterprise: 'Custom Enterprise Version (Plant logo, ANOVA method, archiving & SPC / Calibration modules):',
+        modalTitle: 'Import Measurements from Excel',
+        modalDesc: 'Copy your measurement rows from Excel (1 row = 1 part, columns = Op1 Trial1, Op1 Trial2... then Op2...) and paste below. Comma decimals (25,04) are automatically converted.',
+        btnCancel: 'Cancel',
+        btnApply: 'Apply Data',
+        // Dynamic texts
+        unitOps: 'Operators',
+        unitParts: 'Parts',
+        unitTrials: 'Trials',
+        studySummary: (n, k, r) => `${n} Parts • ${k} Operators • ${r} Trials (N = ${n*k*r})`,
+        colPart: 'Part',
+        opNames: ['Operator A', 'Operator B', 'Operator C'],
+        trialPrefix: 'T',
+        partPrefix: 'P',
+        vAcceptable: 'ACCEPTABLE',
+        vAcceptableDesc: 'Measurement system capable & IATF 16949 compliant',
+        vMarginal: 'MARGINAL',
+        vMarginalDesc: 'Conditionally acceptable (criticality, cost & customer approval)',
+        vInacceptable: 'UNACCEPTABLE',
+        vInacceptableDesc: 'Non-compliant system — Corrective action required',
+        vMarginalNdc: 'MARGINAL (ndc < 5)',
+        vMarginalNdcDesc: '%GRR acceptable but insufficient resolution/discrimination',
+        tolSpanText: (val) => `Tol = ${val} mm`,
+        tolMissing: 'Tolerance not specified',
+        domEV: 'Repeatability (EV — Equipment)',
+        domAV: 'Reproducibility (AV — Appraisers)',
+        recoEV: 'Inspect gage mechanical condition, resolution, part clamping, and calibration status.',
+        recoAV: 'Standardize the measurement SOP and retrain operators on consistent gaging technique.',
+        diagHtml: (dom, pctEV, pctAV, oocR, pctOutX, reco) =>
+          `<strong>Metrological Diagnosis:</strong> Dominant error source = <strong>${dom}</strong> ` +
+          `(EV = ${pctEV}% SV vs AV = ${pctAV}% SV). ` +
+          `R-Chart: <strong>${oocR}</strong> point(s) above UCL<sub>R</sub>. ` +
+          `X̄-Chart: <strong>${pctOutX}%</strong> of points outside limits (target ≥ 50%).<br/>` +
+          `<strong>IATF Recommendation:</strong> ${reco}`,
+        rowEV: 'Repeatability (EV — Equipment)',
+        rowAV: 'Reproducibility (AV — Appraisers)',
+        rowGRR: 'Total Gage R&R (GRR)',
+        rowPV: 'Part-to-Part Variation (PV)',
+        rowTV: 'Total Variation (TV)',
+        statXbar: 'Grand Average (X̄̄):',
+        statRbar: 'Average Range (R̄̄):',
+        statUclR: 'Range UCL (UCL<sub>R</sub>):',
+        statLimX: 'X̄ Limits (LCL / UCL):',
+        chartBarLabels: ['EV (Repeat.)', 'AV (Reprod.)', 'Gage R&R', 'PV (Parts)'],
+        chartBarDataset: '% Study Variation (%SV)',
+        chartRLabel: 'Range (R)',
+        chartXLabel: 'Average (X̄)',
+        toastOk: 'IATF 16949 Compliant Sample loaded.',
+        toastNok: 'Non-Compliant Sample loaded (Corrective action required).',
+        toastNoData: 'No data detected.',
+        toastImported: (c) => `${c} measurements imported successfully!`,
+        toastPrintFallback: 'Please open the link in Chrome or Safari to export PDF.'
+      },
+      ar: {
+        dir: 'rtl',
+        locale: 'ar-MA',
+        pageTitle: 'محلل MSA Gage R&R — معيار AIAG الإصدار الرابع | IATF 16949',
+        badgeNorm: 'معيار AIAG MSA الإصدار 4 • متطلب IATF 16949 § 7.1.5.1.1',
+        brandTitle: 'محلل MSA Gage R&R',
+        brandSub: 'طريقة المتوسط والمدى (X̄ & R) — صناعة السيارات والميترولوجيا',
+        btnSampleOk: 'مثال مطابق',
+        btnSampleNok: 'مثال غير مطابق',
+        btnPasteExcel: 'لصق من Excel',
+        btnExportPdf: 'تصدير تقرير PDF',
+        printTitle: 'تقرير تحليل أنظمة القياس (MSA)',
+        printSub: 'دراسة GAGE R&R — طريقة المتوسط والمدى (X̄ & R)',
+        printRef: 'المرجع المعياري: AIAG MSA الإصدار 4 | متطلب IATF 16949 § 7.1.5.1.1',
+        printDocRefLabel: 'مرجع الوثيقة:',
+        printDateLabel: 'تاريخ الإصدار:',
+        sec1Title: '1. بيانات التعريف والتدقيق (Audit)',
+        lblCompany: 'الشركة / المصنع',
+        lblInstrument: 'جهاز القياس (المرجع والتسمية)',
+        lblPart: 'مرجع وتسمية القطعة',
+        lblChar: 'الخاصية المقاسة',
+        lblLSL: 'الحد الأدنى للتسامح (LSL)',
+        lblUSL: 'الحد الأعلى للتسامح (USL)',
+        lblDate: 'تاريخ الدراسة',
+        lblEngineer: 'مسؤول الميترولوجيا / الجودة',
+        sec2Title: '2. القرار النهائي وفق معيار AIAG الإصدار 4',
+        sec2Criteria: 'المعايير: %GRR < 10% (مقبول) | 10–30% (حدّي) | > 30% (مرفوض) | ndc ≥ 5',
+        kpiDecisionLbl: 'قرار التدقيق النهائي',
+        kpiGrrLbl: '% GRR (نسبة تباين الدراسة)',
+        kpiGrrSub: 'العتبة المستهدفة: < 10%',
+        kpiNdcLbl: 'ndc (الفئات المميزة)',
+        kpiNdcSub: 'الحد الأدنى AIAG: ≥ 5',
+        kpiTolLbl: '% GRR / مجال التسامح',
+        sec3Title: '3. ملخص مكونات التباين (X̄ & R)',
+        thSource: 'مصدر التباين',
+        thSigma: 'الانحراف المعياري (σ)',
+        thSV: 'تباين الدراسة (6σ)',
+        thPctSV: 'نسبة تباين الدراسة (%SV)',
+        thPctTol: 'نسبة التسامح (%Tol)',
+        sec4Title: '4. التحليل البياني لأنظمة القياس (MSA)',
+        sec4Sub: 'مكونات التباين وخرائط الضبط الإحصائي R و X̄',
+        chart1Title: 'مكونات التباين (%SV)',
+        chart1Sub: 'عتبات AIAG: 10% (أخضر) و 30% (أحمر)',
+        chart2Title: 'خريطة المدى (R-Chart)',
+        chart2Sub: 'استقرار التكرارية حسب المشغّل والقطعة',
+        chart3Title: 'خريطة المتوسطات (X̄-Chart)',
+        chart3Sub: 'قدرة التمييز بين القطع (الهدف ≥ 50% خارج الحدود)',
+        sec5Title: '5. إدخال القياسات (مصفوفة المشغلين × القطع × المحاولات)',
+        sec5Sub: 'إعادة حساب فورية عند كل تعديل',
+        lblOps: 'عدد المشغلين (k)',
+        lblParts: 'عدد القطع (n)',
+        lblTrials: 'عدد المحاولات (r)',
+        btnPasteTable: 'لصق جدول Excel',
+        sec6Title: '6. المصادقة والاعتماد (تدقيق IATF 16949)',
+        sig1Title: 'أُعدّ من طرف (الميترولوجيا)',
+        sig2Title: 'تمت المراجعة من طرف (مهندس الجودة)',
+        sig3Title: 'اعتماد (مدير الجودة)',
+        sigLine: 'الاسم، التاريخ والتوقيع',
+        sigLineVisa: 'الاسم، التاريخ والتأشيرة',
+        demoTag: 'نسخة تجريبية',
+        footerDevPrefix: 'تطوير',
+        footerRole: 'هندسة الميترولوجيا والجودة (IATF 16949)',
+        footerEnterprise: 'لنسخة مخصصة لمصنعكم (شعار الشركة، طريقة ANOVA، الأرشفة ووحدات SPC / حظيرة الأجهزة):',
+        modalTitle: 'استيراد القياسات من Excel',
+        modalDesc: 'انسخ أسطر القياسات من Excel (كل سطر = قطعة واحدة، الأعمدة = محاولات المشغل 1 ثم المشغل 2...) والصقها هنا. يتم تحويل الفاصلة العشرية (25,04) تلقائياً.',
+        btnCancel: 'إلغاء',
+        btnApply: 'تطبيق البيانات',
+        // Dynamic texts
+        unitOps: 'مشغلين',
+        unitParts: 'قطع',
+        unitTrials: 'محاولات',
+        studySummary: (n, k, r) => `${n} قطع • ${k} مشغلين • ${r} محاولات (المجموع N = ${n*k*r})`,
+        colPart: 'القطعة',
+        opNames: ['المشغل A', 'المشغل B', 'المشغل C'],
+        trialPrefix: 'م',
+        partPrefix: 'ق',
+        vAcceptable: 'مقبول (ACCEPTABLE)',
+        vAcceptableDesc: 'نظام القياس كفء ومطابق لمعيار IATF 16949',
+        vMarginal: 'حدّي (MARGINAL)',
+        vMarginalDesc: 'مقبول بشروط (حسب الأهمية، التكلفة وموافقة العميل)',
+        vInacceptable: 'مرفوض (INACCEPTABLE)',
+        vInacceptableDesc: 'نظام قياس غير مطابق — إجراء تصحيحي إلزامي',
+        vMarginalNdc: 'حدّي (ndc < 5)',
+        vMarginalNdcDesc: 'نسبة %GRR مقبولة لكن دقة التمييز غير كافية',
+        tolSpanText: (val) => `مجال التسامح = ${val} mm`,
+        tolMissing: 'التسامح غير محدد',
+        domEV: 'التكرارية (EV — جهاز القياس)',
+        domAV: 'قابلية الاستنساخ (AV — المشغلون)',
+        recoEV: 'فحص الحالة الميكانيكية للجهاز، دقة القراءة، تثبيت القطعة وحالة المعايرة.',
+        recoAV: 'توحيد طريقة القياس (إجراء عمل قياسي) وتكوين المشغلين على تقنية القياس.',
+        diagHtml: (dom, pctEV, pctAV, oocR, pctOutX, reco) =>
+          `<strong>التشخيص الميترولوجي:</strong> مصدر الخطأ المهيمن = <strong>${dom}</strong> ` +
+          `(EV = ${pctEV}% SV مقابل AV = ${pctAV}% SV). ` +
+          `خريطة R: <strong>${oocR}</strong> نقطة خارج الحد الأعلى UCL<sub>R</sub>. ` +
+          `خريطة X̄: <strong>${pctOutX}%</strong> من النقاط خارج الحدود (الهدف ≥ 50%).<br/>` +
+          `<strong>توصية IATF:</strong> ${reco}`,
+        rowEV: 'التكرارية (EV — جهاز القياس)',
+        rowAV: 'قابلية الاستنساخ (AV — المشغلون)',
+        rowGRR: 'مجموع Gage R&R (GRR)',
+        rowPV: 'تباين القطع (PV)',
+        rowTV: 'التباين الكلي (TV)',
+        statXbar: 'المتوسط العام (X̄̄):',
+        statRbar: 'متوسط المدى (R̄̄):',
+        statUclR: 'الحد الأعلى للمدى (UCL<sub>R</sub>):',
+        statLimX: 'حدود X̄ (LCL / UCL):',
+        chartBarLabels: ['EV (تكرارية)', 'AV (مشغلون)', 'Gage R&R', 'PV (القطع)'],
+        chartBarDataset: 'نسبة تباين الدراسة (%SV)',
+        chartRLabel: 'المدى (R)',
+        chartXLabel: 'المتوسط (X̄)',
+        toastOk: 'تم تحميل المثال المطابق لمعيار IATF 16949.',
+        toastNok: 'تم تحميل المثال غير المطابق (يتطلب إجراءً تصحيحياً).',
+        toastNoData: 'لم يتم العثور على أي بيانات.',
+        toastImported: (c) => `تم استيراد ${c} قياساً بنجاح!`,
+        toastPrintFallback: 'يرجى فتح الرابط في Chrome أو Safari لتصدير ملف PDF.'
+      }
+    };
+
+    let currentLang = 'fr';
+
     // AIAG MSA 4th Edition Official Constants
     const K1_TABLE = { 2: 0.8862, 3: 0.5908, 4: 0.4857, 5: 0.4300 };
     const K2_TABLE = { 2: 0.7071, 3: 0.5231, 4: 0.4467, 5: 0.4030 };
@@ -756,7 +1170,6 @@
 
     // Realistic Automotive Sample Datasets (10 parts x 3 ops x 3 trials)
     const SAMPLE_OK = [
-      // Part 1..10: [OpA(t1,t2,t3), OpB(t1,t2,t3), OpC(t1,t2,t3)]
       [24.912,24.914,24.911, 24.915,24.913,24.914, 24.911,24.913,24.912],
       [24.948,24.946,24.949, 24.950,24.948,24.947, 24.947,24.949,24.948],
       [24.982,24.984,24.981, 24.983,24.985,24.982, 24.981,24.983,24.984],
@@ -785,12 +1198,58 @@
     let charts = { comp: null, r: null, xbar: null };
     let currentData = []; // [part][op][trial]
 
+    function t() {
+      return I18N[currentLang] || I18N.fr;
+    }
+
+    function updateSelectLabels() {
+      const tr = t();
+      Array.from(document.getElementById('cfgOps').options).forEach(opt => {
+        opt.textContent = `${opt.value} ${tr.unitOps}`;
+      });
+      Array.from(document.getElementById('cfgParts').options).forEach(opt => {
+        opt.textContent = `${opt.value} ${tr.unitParts}`;
+      });
+      Array.from(document.getElementById('cfgTrials').options).forEach(opt => {
+        opt.textContent = `${opt.value} ${tr.unitTrials}`;
+      });
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      try { localStorage.setItem('msa_lang', lang); } catch (e) {}
+
+      const tr = t();
+      document.documentElement.lang = lang;
+      document.documentElement.dir = tr.dir;
+      document.title = tr.pageTitle;
+
+      ['fr', 'en', 'ar'].forEach(code => {
+        const btn = document.getElementById('btnLang_' + code);
+        if (btn) btn.classList.toggle('active', code === lang);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof tr[key] === 'string') {
+          el.textContent = tr[key];
+        }
+      });
+
+      updateSelectLabels();
+      if (currentData.length > 0) {
+        renderGrid();
+        calculateAll();
+      }
+    }
+
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
+      const toastEl = document.getElementById('toast');
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+      window._toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 3500);
     }
 
     function fmt(val, dec = 4) {
@@ -806,7 +1265,7 @@
         if (el && p) p.textContent = el.value || '—';
       });
       const today = new Date();
-      document.getElementById('printEditionDate').textContent = today.toLocaleDateString('fr-FR');
+      document.getElementById('printEditionDate').textContent = today.toLocaleDateString(t().locale);
     }
 
     function getDims() {
@@ -817,7 +1276,7 @@
       };
     }
 
-    function loadSample(type) {
+    function loadSample(type, silent = false) {
       document.getElementById('cfgOps').value = '3';
       document.getElementById('cfgParts').value = '10';
       document.getElementById('cfgTrials').value = '3';
@@ -832,7 +1291,9 @@
       }
       renderGrid();
       calculateAll();
-      showToast(type === 'nok' ? 'Exemple Non-Conforme chargé (Action corrective requise).' : 'Exemple Conforme IATF 16949 chargé.');
+      if (!silent) {
+        showToast(type === 'nok' ? t().toastNok : t().toastOk);
+      }
     }
 
     function rebuildGrid() {
@@ -842,8 +1303,8 @@
         const opsArr = [];
         for (let o = 0; o < k; o++) {
           const trials = [];
-          for (let t = 0; t < r; t++) {
-            const existing = currentData[p] && currentData[p][o] && currentData[p][o][t];
+          for (let tIdx = 0; tIdx < r; tIdx++) {
+            const existing = currentData[p] && currentData[p][o] && currentData[p][o][tIdx];
             trials.push(typeof existing === 'number' && !Number.isNaN(existing) ? existing : +(25.0 + p * 0.02).toFixed(3));
           }
           opsArr.push(trials);
@@ -856,27 +1317,27 @@
     }
 
     function renderGrid() {
+      const tr = t();
       const { k, n, r } = getDims();
-      document.getElementById('studyMetaSummary').textContent = `${n} Pièces • ${k} Opérateurs • ${r} Essais (N = ${n*k*r})`;
-      const opNames = ['Opérateur A', 'Opérateur B', 'Opérateur C'];
-      let html = '<table><thead><tr><th rowspan="2">Pièce</th>';
+      document.getElementById('studyMetaSummary').textContent = tr.studySummary(n, k, r);
+      let html = `<table><thead><tr><th rowspan="2">${tr.colPart}</th>`;
       for (let o = 0; o < k; o++) {
-        html += `<th colspan="${r}">${opNames[o]}</th>`;
+        html += `<th colspan="${r}">${tr.opNames[o]}</th>`;
       }
       html += '</tr><tr>';
       for (let o = 0; o < k; o++) {
-        for (let t = 0; t < r; t++) {
-          html += `<th>E${t+1}</th>`;
+        for (let tIdx = 0; tIdx < r; tIdx++) {
+          html += `<th>${tr.trialPrefix}${tIdx+1}</th>`;
         }
       }
       html += '</tr></thead><tbody>';
 
       for (let p = 0; p < n; p++) {
-        html += `<tr><td><strong>P${p+1}</strong></td>`;
+        html += `<tr><td><strong>${tr.partPrefix}${p+1}</strong></td>`;
         for (let o = 0; o < k; o++) {
-          for (let t = 0; t < r; t++) {
-            const val = currentData[p][o][t];
-            html += `<td><input class="data-input" type="number" step="any" value="${val}" onchange="updateCell(${p},${o},${t},this.value)" /></td>`;
+          for (let tIdx = 0; tIdx < r; tIdx++) {
+            const val = currentData[p][o][tIdx];
+            html += `<td><input class="data-input" type="number" step="any" value="${val}" onchange="updateCell(${p},${o},${tIdx},this.value)" /></td>`;
           }
         }
         html += '</tr>';
@@ -885,16 +1346,17 @@
       document.getElementById('dataTableContainer').innerHTML = html;
     }
 
-    function updateCell(p, o, t, raw) {
+    function updateCell(p, o, tIdx, raw) {
       const v = parseFloat(String(raw).replace(',', '.'));
       if (!Number.isNaN(v)) {
-        currentData[p][o][t] = v;
+        currentData[p][o][tIdx] = v;
         calculateAll();
       }
     }
 
     function calculateAll() {
       syncPrintFields();
+      const tr = t();
       const { k, n, r } = getDims();
       const K1 = K1_TABLE[r];
       const K2 = K2_TABLE[k];
@@ -905,13 +1367,12 @@
       document.getElementById('constantsBadge').textContent =
         `K1=${K1} | K2=${K2} | K3=${K3} | D4=${D4} | A2=${A2}`;
 
-      // Compute cell means (Xbar_op_part) and ranges (R_op_part)
       const opSums = Array(k).fill(0);
       const partSums = Array(n).fill(0);
       let totalSum = 0;
       let totalRanges = 0;
 
-      const rSeries = []; // ordered by operator then part
+      const rSeries = [];
       const xbarSeries = [];
       const labels = [];
       const opLetters = ['A', 'B', 'C'];
@@ -970,7 +1431,6 @@
 
       const ndc = GRR > 0 ? Math.max(1, Math.floor(1.41 * (PV / GRR))) : 99;
 
-      // Control limits
       const uclR = D4 * RdoubleBar;
       const uclX = XdoubleBar + A2 * RdoubleBar;
       const lclX = XdoubleBar - A2 * RdoubleBar;
@@ -985,21 +1445,21 @@
       let vLabel = '', vDesc = '';
       if (pctGRR < 10 && ndc >= 5) {
         vBox.classList.add('status-acceptable');
-        vLabel = 'ACCEPTABLE';
-        vDesc = 'Système de mesure apte et conforme IATF 16949';
+        vLabel = tr.vAcceptable;
+        vDesc = tr.vAcceptableDesc;
       } else if (pctGRR <= 30) {
         vBox.classList.add('status-marginal');
-        vLabel = 'MARGINAL';
-        vDesc = 'Acceptable sous conditions (criticité, coût & accord client)';
+        vLabel = tr.vMarginal;
+        vDesc = tr.vMarginalDesc;
       } else {
         vBox.classList.add('status-inacceptable');
-        vLabel = 'INACCEPTABLE';
-        vDesc = 'Système non conforme — Action corrective obligatoire';
+        vLabel = tr.vInacceptable;
+        vDesc = tr.vInacceptableDesc;
       }
       if (pctGRR < 10 && ndc < 5) {
         vBox.className = 'kpi-box status-marginal';
-        vLabel = 'MARGINAL (ndc < 5)';
-        vDesc = '%GRR conforme mais résolution/discrimination insuffisante';
+        vLabel = tr.vMarginalNdc;
+        vDesc = tr.vMarginalNdcDesc;
       }
 
       document.getElementById('verdictLabel').textContent = vLabel;
@@ -1007,45 +1467,40 @@
       document.getElementById('kpiGrrSv').textContent = fmt(pctGRR, 2) + ' %';
       document.getElementById('kpiNdc').textContent = ndc;
       document.getElementById('kpiGrrTol').textContent = hasTol ? fmt(tolGRR, 2) + ' %' : 'N/A';
-      document.getElementById('kpiTolSpan').textContent = hasTol ? `IT = ${fmt(tolSpan, 3)} mm` : 'Tolérance non renseignée';
+      document.getElementById('kpiTolSpan').textContent = hasTol ? tr.tolSpanText(fmt(tolSpan, 3)) : tr.tolMissing;
 
-      // Automatic Engineering Diagnosis
-      const dominant = EV >= AV ? 'Répétabilité (EV — Équipement)' : 'Reproductibilité (AV — Opérateurs)';
-      const actionReco = EV >= AV
-        ? "Vérifier l'état mécanique de l'instrument, sa résolution, le bridage de la pièce et l'étalonnage."
-        : "Harmoniser la méthode opératoire (mode opératoire standardisé) et former les opérateurs à la prise de mesure.";
-      document.getElementById('diagnosisText').innerHTML =
-        `<strong>Diagnostic Métrologique :</strong> Source d'erreur dominante = <strong>${dominant}</strong> ` +
-        `(EV = ${fmt(pctEV, 2)}% SV vs AV = ${fmt(pctAV, 2)}% SV). ` +
-        `Carte R : <strong>${outOfControlR}</strong> point(s) hors limite UCL<sub>R</sub>. ` +
-        `Carte X&#772; : <strong>${fmt(pctOutsideX, 1)}%</strong> des points hors limites (objectif &ge; 50%).<br/>` +
-        `<strong>Recommandation IATF :</strong> ${actionReco}`;
+      // Automatic Diagnosis
+      const dominant = EV >= AV ? tr.domEV : tr.domAV;
+      const actionReco = EV >= AV ? tr.recoEV : tr.recoAV;
+      document.getElementById('diagnosisText').innerHTML = tr.diagHtml(
+        dominant, fmt(pctEV, 2), fmt(pctAV, 2), outOfControlR, fmt(pctOutsideX, 1), actionReco
+      );
 
       // Summary Table
       const rows = [
-        { name: 'Répétabilité (EV — Équipement)', s: EV, psv: pctEV, ptol: tolEV },
-        { name: 'Reproductibilité (AV — Opérateurs)', s: AV, psv: pctAV, ptol: tolAV },
-        { name: 'Gage R&R Total (GRR)', s: GRR, psv: pctGRR, ptol: tolGRR, hl: true },
-        { name: 'Variation Pièce-à-Pièce (PV)', s: PV, psv: pctPV, ptol: tolPV },
-        { name: 'Variation Totale (TV)', s: TV, psv: 100.0, ptol: tolTV }
+        { name: tr.rowEV, s: EV, psv: pctEV, ptol: tolEV },
+        { name: tr.rowAV, s: AV, psv: pctAV, ptol: tolAV },
+        { name: tr.rowGRR, s: GRR, psv: pctGRR, ptol: tolGRR, hl: true },
+        { name: tr.rowPV, s: PV, psv: pctPV, ptol: tolPV },
+        { name: tr.rowTV, s: TV, psv: 100.0, ptol: tolTV }
       ];
       document.getElementById('summaryTableBody').innerHTML = rows.map(row => `
         <tr class="${row.hl ? 'highlight-row' : ''}">
           <td class="left">${row.name}</td>
-          <td>${fmt(row.s, 5)}</td>
-          <td>${fmt(6 * row.s, 5)}</td>
-          <td>${fmt(row.psv, 2)} %</td>
-          <td>${row.ptol !== null ? fmt(row.ptol, 2) + ' %' : '—'}</td>
+          <td style="direction:ltr;">${fmt(row.s, 5)}</td>
+          <td style="direction:ltr;">${fmt(6 * row.s, 5)}</td>
+          <td style="direction:ltr;">${fmt(row.psv, 2)} %</td>
+          <td style="direction:ltr;">${row.ptol !== null ? fmt(row.ptol, 2) + ' %' : '—'}</td>
         </tr>
       `).join('');
 
       document.getElementById('controlStatsStrip').innerHTML = `
-        <span><strong>Moyenne Globale (X&#772;&#772;) :</strong> ${fmt(XdoubleBar, 4)}</span>
-        <span><strong>Étendue Moyenne (R&#772;&#772;) :</strong> ${fmt(RdoubleBar, 4)}</span>
-        <span><strong>LCS Étendues (UCL<sub>R</sub>) :</strong> ${fmt(uclR, 4)}</span>
-        <span><strong>Limites X&#772; (LCL / UCL) :</strong> ${fmt(lclX, 4)} / ${fmt(uclX, 4)}</span>
-        <span><strong>X<sub>DIFF</sub> :</strong> ${fmt(Xdiff, 4)}</span>
-        <span><strong>R<sub>p</sub> :</strong> ${fmt(Rp, 4)}</span>
+        <span><strong>${tr.statXbar}</strong> <bdi>${fmt(XdoubleBar, 4)}</bdi></span>
+        <span><strong>${tr.statRbar}</strong> <bdi>${fmt(RdoubleBar, 4)}</bdi></span>
+        <span><strong>${tr.statUclR}</strong> <bdi>${fmt(uclR, 4)}</bdi></span>
+        <span><strong>${tr.statLimX}</strong> <bdi>${fmt(lclX, 4)} / ${fmt(uclX, 4)}</bdi></span>
+        <span><strong>X<sub>DIFF</sub> :</strong> <bdi>${fmt(Xdiff, 4)}</bdi></span>
+        <span><strong>R<sub>p</sub> :</strong> <bdi>${fmt(Rp, 4)}</bdi></span>
       `;
 
       renderCharts({ pctEV, pctAV, pctGRR, pctPV, labels, rSeries, uclR, RdoubleBar, xbarSeries, uclX, lclX, XdoubleBar });
@@ -1053,15 +1508,16 @@
 
     function renderCharts(d) {
       if (typeof Chart === 'undefined') return;
+      const tr = t();
       Object.values(charts).forEach(c => { if (c) c.destroy(); });
 
       // 1. Components Bar Chart
       charts.comp = new Chart(document.getElementById('chartComponents'), {
         type: 'bar',
         data: {
-          labels: ['EV (Répét.)', 'AV (Reprod.)', 'Gage R&R', 'PV (Pièces)'],
+          labels: tr.chartBarLabels,
           datasets: [{
-            label: '% Variation d\'Étude (%SV)',
+            label: tr.chartBarDataset,
             data: [d.pctEV, d.pctAV, d.pctGRR, d.pctPV],
             backgroundColor: [
               '#3b82f6',
@@ -1087,7 +1543,7 @@
         data: {
           labels: d.labels,
           datasets: [
-            { label: 'Étendue (R)', data: d.rSeries, borderColor: '#2563eb', backgroundColor: '#2563eb', pointRadius: 3, tension: 0.1 },
+            { label: tr.chartRLabel, data: d.rSeries, borderColor: '#2563eb', backgroundColor: '#2563eb', pointRadius: 3, tension: 0.1 },
             { label: 'UCL_R', data: d.labels.map(() => d.uclR), borderColor: '#dc2626', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
             { label: 'R̄̄', data: d.labels.map(() => d.RdoubleBar), borderColor: '#059669', borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5 }
           ]
@@ -1107,7 +1563,7 @@
         data: {
           labels: d.labels,
           datasets: [
-            { label: 'Moyenne (X̄)', data: d.xbarSeries, borderColor: '#0f172a', backgroundColor: '#0f172a', pointRadius: 3, tension: 0.1 },
+            { label: tr.chartXLabel, data: d.xbarSeries, borderColor: '#0f172a', backgroundColor: '#0f172a', pointRadius: 3, tension: 0.1 },
             { label: 'UCL_X', data: d.labels.map(() => d.uclX), borderColor: '#dc2626', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
             { label: 'LCL_X', data: d.labels.map(() => d.lclX), borderColor: '#dc2626', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
             { label: 'X̄̄', data: d.labels.map(() => d.XdoubleBar), borderColor: '#059669', borderDash: [3, 3], pointRadius: 0, borderWidth: 1.5 }
@@ -1145,7 +1601,7 @@
         try {
           window.print();
         } catch (e) {
-          showToast('Ouvrez le lien dans Chrome ou Safari pour exporter le PDF.');
+          showToast(t().toastPrintFallback);
         }
       }, 150);
     }
@@ -1165,17 +1621,17 @@
     }
     function applyExcelPaste() {
       const raw = document.getElementById('pasteInput').value.trim();
-      if (!raw) { showToast('Aucune donnée détectée.'); return; }
+      if (!raw) { showToast(t().toastNoData); return; }
       const { k, n, r } = getDims();
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let applied = 0;
       for (let p = 0; p < Math.min(n, lines.length); p++) {
         const cols = lines[p].split(/[\t;]+|\s{2,}/).map(v => parseFloat(v.replace(',', '.')));
         for (let o = 0; o < k; o++) {
-          for (let t = 0; t < r; t++) {
-            const idx = o * r + t;
+          for (let tIdx = 0; tIdx < r; tIdx++) {
+            const idx = o * r + tIdx;
             if (!Number.isNaN(cols[idx])) {
-              currentData[p][o][t] = cols[idx];
+              currentData[p][o][tIdx] = cols[idx];
               applied++;
             }
           }
@@ -1184,14 +1640,20 @@
       closePasteModal();
       renderGrid();
       calculateAll();
-      showToast(`${applied} mesures importées avec succès !`);
+      showToast(t().toastImported(applied));
     }
 
     // Initialize on load
     document.addEventListener('DOMContentLoaded', () => {
       const todayISO = new Date().toISOString().split('T')[0];
       document.getElementById('metaDate').value = todayISO;
-      loadSample('ok');
+      let savedLang = 'fr';
+      try {
+        const stored = localStorage.getItem('msa_lang');
+        if (stored && I18N[stored]) savedLang = stored;
+      } catch (e) {}
+      loadSample('ok', true);
+      setLanguage(savedLang);
     });
   </script>
 </body>
