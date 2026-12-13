@@ -491,6 +491,47 @@
       font-size: 0.82rem;
       direction: ltr;
     }
+    .contact-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    @media (max-width: 560px) {
+      .contact-form-grid { grid-template-columns: 1fr; }
+    }
+    .contact-form-grid .full { grid-column: 1 / -1; }
+    .contact-form-grid label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .contact-form-grid input, .contact-form-grid textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+      margin: 0;
+      direction: inherit;
+    }
+    .contact-form-grid textarea {
+      height: 82px;
+      resize: vertical;
+    }
+    .contact-form-grid input:focus, .contact-form-grid textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .footer-cta-wrap {
+      margin-top: 10px;
+    }
 
     /* Toast */
     .toast {
@@ -878,6 +919,9 @@
         <span data-i18n="footerEnterprise">Version Entreprise sur-mesure (Logo usine, méthode ANOVA, archivage &amp; modules SPC / Parc Métrologique) :</span>
         <a href="mailto:boudraakhalid99@gmail.com">boudraakhalid99@gmail.com</a>
       </div>
+      <div class="footer-cta-wrap no-print">
+        <button class="btn btn-primary" type="button" onclick="openContactModal()" data-i18n="btnRequestEnterprise">Demander la Version Entreprise / Contact</button>
+      </div>
     </footer>
 
   </main>
@@ -897,9 +941,97 @@
     </div>
   </div>
 
+  <!-- Modal Enterprise Contact / Request -->
+  <div class="modal-backdrop no-print" id="contactModal">
+    <div class="modal">
+      <h3 style="font-size:1.05rem;color:var(--navy);margin-bottom:4px;" data-i18n="contactTitle">Demander la Version Entreprise</h3>
+      <p style="font-size:0.83rem;color:var(--muted);" data-i18n="contactDesc">
+        Laissez vos coordonnées pour une version personnalisée (logo de votre usine, méthode ANOVA, archivage sécurisé, modules SPC / Parc Métrologique).
+      </p>
+      <form id="enterpriseContactForm" onsubmit="submitContactForm(event)">
+        <div class="contact-form-grid">
+          <div>
+            <label for="cName" data-i18n="cLblName">Nom &amp; Prénom *</label>
+            <input id="cName" name="name" type="text" required data-i18n-placeholder="cPhName" placeholder="Ex: Ahmed Benali" />
+          </div>
+          <div>
+            <label for="cCompany" data-i18n="cLblCompany">Entreprise / Usine *</label>
+            <input id="cCompany" name="company" type="text" required data-i18n-placeholder="cPhCompany" placeholder="Ex: Automotive Tanger" />
+          </div>
+          <div>
+            <label for="cRole" data-i18n="cLblRole">Fonction</label>
+            <input id="cRole" name="role" type="text" data-i18n-placeholder="cPhRole" placeholder="Ex: Resp. Qualité / Métrologie" />
+          </div>
+          <div>
+            <label for="cEmail" data-i18n="cLblEmail">Email Professionnel *</label>
+            <input id="cEmail" name="email" type="email" required placeholder="nom@entreprise.com" style="direction:ltr;" />
+          </div>
+          <div class="full">
+            <label for="cPhone" data-i18n="cLblPhone">Téléphone / WhatsApp (optionnel)</label>
+            <input id="cPhone" name="phone" type="tel" placeholder="+212 6..." style="direction:ltr;" />
+          </div>
+          <div class="full">
+            <label for="cMessage" data-i18n="cLblMsg">Votre besoin / Modules souhaités</label>
+            <textarea id="cMessage" name="message" data-i18n-placeholder="cPhMsg" placeholder="Ex: Version complète avec logo usine, méthode ANOVA et suivi parc d'instruments..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
+          <button class="btn btn-light" type="button" onclick="closeContactModal()" data-i18n="btnCancel">Annuler</button>
+          <button class="btn btn-success" id="btnSubmitContact" type="submit" data-i18n="cBtnSend">Envoyer la demande</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
+    // =========================================================================
+    // CONFIGURATION SUIVI VISITEURS & FORMULAIRE DE CONTACT
+    // =========================================================================
+    // Remplissez ces identifiants quand vous serez prêt (laissez '' si non utilisé) :
+    const SITE_CONFIG = {
+      ga4Id: '',        // Google Analytics 4 (ex: 'G-XXXXXXXXXX')
+      clarityId: '',    // Microsoft Clarity  (ex: 'abcd1234ef')
+      formspreeId: '',  // Formspree Form ID  (ex: 'mxyzabcd') — vide = ouvre l'email directement
+      fallbackEmail: 'boudraakhalid99@gmail.com'
+    };
+
+    function initAnalytics() {
+      // 1. Google Analytics 4 (GA4)
+      if (SITE_CONFIG.ga4Id && SITE_CONFIG.ga4Id.trim()) {
+        const id = SITE_CONFIG.ga4Id.trim();
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function(){ window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', id);
+      }
+      // 2. Microsoft Clarity (Heatmaps & Session Recordings)
+      if (SITE_CONFIG.clarityId && SITE_CONFIG.clarityId.trim()) {
+        const cid = SITE_CONFIG.clarityId.trim();
+        (function(c,l,a,r,i,t,y){
+          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", cid);
+      }
+    }
+
+    function trackEvent(eventName, params = {}) {
+      try {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', eventName, params);
+        }
+        if (typeof window.clarity === 'function') {
+          window.clarity('event', eventName);
+        }
+      } catch (e) {}
+    }
+
     // Complete Trilingual Dictionary (FR / EN / AR)
     const I18N = {
       fr: {
@@ -1021,7 +1153,25 @@
         toastNok: 'Exemple Non-Conforme chargé (Action corrective requise).',
         toastNoData: 'Aucune donnée détectée.',
         toastImported: (c) => `${c} mesures importées avec succès !`,
-        toastPrintFallback: 'Ouvrez le lien dans Chrome ou Safari pour exporter le PDF.'
+        toastPrintFallback: 'Ouvrez le lien dans Chrome ou Safari pour exporter le PDF.',
+        btnRequestEnterprise: 'Demander la Version Entreprise / Contact',
+        contactTitle: 'Demander la Version Entreprise',
+        contactDesc: 'Laissez vos coordonnées pour une version personnalisée (logo usine, méthode ANOVA, archivage sécurisé, modules SPC / Parc Métrologique).',
+        cLblName: 'Nom & Prénom *',
+        cPhName: 'Ex: Ahmed Benali',
+        cLblCompany: 'Entreprise / Usine *',
+        cPhCompany: 'Ex: Automotive Tanger',
+        cLblRole: 'Fonction',
+        cPhRole: 'Ex: Resp. Qualité / Métrologie',
+        cLblEmail: 'Email Professionnel *',
+        cLblPhone: 'Téléphone / WhatsApp (optionnel)',
+        cLblMsg: 'Votre besoin / Modules souhaités',
+        cPhMsg: 'Ex: Version complète avec logo usine, méthode ANOVA et suivi parc instruments...',
+        cBtnSend: 'Envoyer la demande',
+        cSending: 'Envoi en cours...',
+        cSuccess: 'Merci ! Votre demande a bien été envoyée.',
+        cMailFallback: 'Ouverture de votre messagerie pour envoyer la demande...',
+        cError: "Erreur lors de l'envoi. Vous pouvez nous écrire à boudraakhalid99@gmail.com"
       },
       en: {
         dir: 'ltr',
@@ -1142,7 +1292,25 @@
         toastNok: 'Non-Compliant Sample loaded (Corrective action required).',
         toastNoData: 'No data detected.',
         toastImported: (c) => `${c} measurements imported successfully!`,
-        toastPrintFallback: 'Please open the link in Chrome or Safari to export PDF.'
+        toastPrintFallback: 'Please open the link in Chrome or Safari to export PDF.',
+        btnRequestEnterprise: 'Request Enterprise Version / Contact',
+        contactTitle: 'Request Enterprise Version',
+        contactDesc: 'Leave your details for a tailored plant version (company logo, ANOVA method, archiving, SPC / Calibration modules).',
+        cLblName: 'Full Name *',
+        cPhName: 'e.g. John Smith',
+        cLblCompany: 'Company / Plant *',
+        cPhCompany: 'e.g. Automotive Plant Tangier',
+        cLblRole: 'Role / Title',
+        cPhRole: 'e.g. Quality / Metrology Manager',
+        cLblEmail: 'Work Email *',
+        cLblPhone: 'Phone / WhatsApp (optional)',
+        cLblMsg: 'Your needs / Desired modules',
+        cPhMsg: 'e.g. Full version with plant logo, ANOVA method, and gage calibration tracking...',
+        cBtnSend: 'Send Request',
+        cSending: 'Sending...',
+        cSuccess: 'Thank you! Your request has been sent.',
+        cMailFallback: 'Opening your email app to send the request...',
+        cError: 'Sending failed. Please email us directly at boudraakhalid99@gmail.com'
       },
       ar: {
         dir: 'rtl',
@@ -1263,7 +1431,25 @@
         toastNok: 'تم تحميل المثال غير المطابق (يتطلب إجراءً تصحيحياً).',
         toastNoData: 'لم يتم العثور على أي بيانات.',
         toastImported: (c) => `تم استيراد ${c} قياساً بنجاح!`,
-        toastPrintFallback: 'يرجى فتح الرابط في Chrome أو Safari لتصدير ملف PDF.'
+        toastPrintFallback: 'يرجى فتح الرابط في Chrome أو Safari لتصدير ملف PDF.',
+        btnRequestEnterprise: 'طلب النسخة الكاملة للمصنع / تواصل معنا',
+        contactTitle: 'طلب النسخة الكاملة للمصنع (Enterprise)',
+        contactDesc: 'اترك معلوماتك للحصول على نسخة مخصصة لمصنعكم (شعار الشركة، طريقة ANOVA، الأرشفة، ووحدات SPC / حظيرة أجهزة القياس).',
+        cLblName: 'الاسم الكامل *',
+        cPhName: 'مثال: أحمد بنعلي',
+        cLblCompany: 'الشركة / المصنع *',
+        cPhCompany: 'مثال: مصنع سيارات طنجة',
+        cLblRole: 'المنصب / الصفة',
+        cPhRole: 'مثال: مسؤول الجودة / الميترولوجيا',
+        cLblEmail: 'البريد الإلكتروني المهني *',
+        cLblPhone: 'الهاتف / واتساب (اختياري)',
+        cLblMsg: 'احتياجاتكم / الوحدات المطلوبة',
+        cPhMsg: 'مثال: نسخة كاملة بشعار المصنع، طريقة ANOVA، وتتبع معايرة الأجهزة...',
+        cBtnSend: 'إرسال الطلب',
+        cSending: 'جاري الإرسال...',
+        cSuccess: 'شكراً لك! تم إرسال طلبك بنجاح.',
+        cMailFallback: 'جاري فتح البريد الإلكتروني لإرسال الطلب...',
+        cError: 'تعذر الإرسال، يمكنك مراسلتنا مباشرة على boudraakhalid99@gmail.com'
       }
     };
 
@@ -1716,6 +1902,7 @@
     }
 
     function exportPDF() {
+      trackEvent('export_pdf', { lang: currentLang });
       syncPrintFields();
       snapshotChartsForPrint();
       setTimeout(() => {
@@ -1761,11 +1948,81 @@
       closePasteModal();
       renderGrid();
       calculateAll();
+      trackEvent('paste_excel', { count: applied });
       showToast(t().toastImported(applied));
+    }
+
+    // Enterprise Contact Modal
+    function openContactModal() {
+      document.getElementById('contactModal').classList.add('open');
+      trackEvent('open_contact_modal', { lang: currentLang });
+    }
+    function closeContactModal() {
+      document.getElementById('contactModal').classList.remove('open');
+    }
+    async function submitContactForm(e) {
+      e.preventDefault();
+      const tr = t();
+      const btn = document.getElementById('btnSubmitContact');
+      const payload = {
+        name: document.getElementById('cName').value.trim(),
+        company: document.getElementById('cCompany').value.trim(),
+        role: document.getElementById('cRole').value.trim(),
+        email: document.getElementById('cEmail').value.trim(),
+        phone: document.getElementById('cPhone').value.trim(),
+        message: document.getElementById('cMessage').value.trim(),
+        language: currentLang
+      };
+
+      // Mode 1: Formspree (Direct silent delivery to your Gmail)
+      if (SITE_CONFIG.formspreeId && SITE_CONFIG.formspreeId.trim()) {
+        btn.disabled = true;
+        btn.textContent = tr.cSending;
+        try {
+          const res = await fetch('https://formspree.io/f/' + encodeURIComponent(SITE_CONFIG.formspreeId.trim()), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            trackEvent('contact_submit', { method: 'formspree' });
+            document.getElementById('enterpriseContactForm').reset();
+            closeContactModal();
+            showToast(tr.cSuccess);
+          } else {
+            showToast(tr.cError);
+          }
+        } catch (err) {
+          showToast(tr.cError);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = tr.cBtnSend;
+        }
+        return;
+      }
+
+      // Mode 2: Fallback mailto (Works immediately without any external setup)
+      trackEvent('contact_submit', { method: 'mailto' });
+      const subject = `[MSA Analyzer Enterprise] ${payload.company} — ${payload.name}`;
+      const bodyLines = [
+        `Nom: ${payload.name}`,
+        `Entreprise / Usine: ${payload.company}`,
+        `Fonction: ${payload.role || '-'}`,
+        `Email: ${payload.email}`,
+        `Téléphone / WhatsApp: ${payload.phone || '-'}`,
+        ``,
+        `Message:`,
+        payload.message || '-'
+      ];
+      const mailtoUrl = `mailto:${SITE_CONFIG.fallbackEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+      closeContactModal();
+      showToast(tr.cMailFallback);
+      window.location.href = mailtoUrl;
     }
 
     // Initialize on load
     document.addEventListener('DOMContentLoaded', () => {
+      initAnalytics();
       const todayISO = new Date().toISOString().split('T')[0];
       document.getElementById('metaDate').value = todayISO;
       let savedLang = 'fr';
