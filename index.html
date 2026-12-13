@@ -414,6 +414,38 @@
     /* Print Header (only visible in PDF) */
     .print-header { display: none; }
 
+    /* Demo Branding Footer (Screen & Print) */
+    .demo-footer {
+      max-width: 1280px;
+      margin: 20px auto 0;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .demo-footer strong {
+      color: var(--navy);
+    }
+    .demo-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .demo-footer .demo-tag {
+      display: inline-block;
+      background: #e2e8f0;
+      color: var(--navy);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
     /* Print Styles */
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
@@ -443,6 +475,15 @@
       .print-chart-img { display: block !important; }
       #dataSection { display: none !important; }
       .sig-grid { grid-template-columns: repeat(3, 1fr) !important; }
+      .demo-footer {
+        margin-top: 14px;
+        padding: 8px 0 0;
+        border-top: 1px solid #94a3b8;
+        font-size: 8.5px;
+        color: #475569;
+        page-break-inside: avoid;
+      }
+      .demo-footer a { color: #0f172a; }
     }
   </style>
 </head>
@@ -673,6 +714,18 @@
         </div>
       </div>
     </section>
+
+    <!-- Demo Branding & Enterprise Contact Footer -->
+    <footer class="demo-footer">
+      <div>
+        <span class="demo-tag">Version Démo</span>
+        Développé par <strong>BOUDRAA KHALID</strong> — Ingénierie de la Métrologie &amp; Qualité (IATF 16949)
+      </div>
+      <div>
+        Version Entreprise sur-mesure (Logo usine, méthode ANOVA, archivage &amp; modules SPC / Parc Métrologique) :
+        <a href="mailto:boudraakhalid99@gmail.com">boudraakhalid99@gmail.com</a>
+      </div>
+    </footer>
 
   </main>
 
